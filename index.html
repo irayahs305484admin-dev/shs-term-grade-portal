@@ -291,7 +291,10 @@
       </div>
       <div class="form-group">
         <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+        <div style="position:relative; display:flex; align-items:center;">
+          <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()" style="padding-right:44px;">
+          <button type="button" id="toggle-password-btn" onclick="togglePasswordVisibility('password', this)" aria-label="Show password" style="position:absolute; right:10px; background:none; border:none; cursor:pointer; font-size:16px; color:#64748b; padding:4px;">👁️</button>
+        </div>
       </div>
       <button id="login-btn" class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
       <div id="error-msg" class="error-msg"></div>
@@ -335,6 +338,20 @@
 
   let currentCredentials = { username: "", password: "" };
   let currentStudentData = null;
+
+  function togglePasswordVisibility(inputId, btn) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (input.type === "password") {
+      input.type = "text";
+      btn.innerText = "🙈";
+      btn.setAttribute("aria-label", "Hide password");
+    } else {
+      input.type = "password";
+      btn.innerText = "👁️";
+      btn.setAttribute("aria-label", "Show password");
+    }
+  }
 
   async function login() {
     const user = document.getElementById("username").value.trim();

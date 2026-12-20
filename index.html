@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1024">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iraya High School - Term Grade Portal</title>
   <style>
     :root {
@@ -221,15 +221,15 @@
       .table-wrapper { border: none; }
       table, thead, tbody, th, td, tr { display: block; width: 100%; }
       thead { display: none; }
-      tr { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; padding: 12px 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
-      td { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; text-align: right; }
-      td:last-child { border-bottom: none; }
-      td::before { content: attr(data-label); font-weight: 700; color: #64748b; text-align: left; padding-right: 12px; }
-      td[data-label="Subject Name"] { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
-      td[data-label="Final Rating"], td[data-label="Final Grade"] { background-color: #eff6ff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; font-size: 14px; color: var(--primary-dark); }
-    /* Keep exact desktop/laptop appearance across all devices */
-    body { min-width: 980px; }
-    .container { width: 950px; }
+    /* Keep exact desktop/laptop appearance and auto-scale to fit screen */
+    body {
+      min-width: 980px;
+      padding: 20px 10px;
+    }
+    .container {
+      width: 950px;
+      margin: 0 auto;
+    }
 
     /* Print Layout */
     @media print {
@@ -258,6 +258,30 @@
       .gwa-banner { background: #eff6ff !important; border-left: 5px solid #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 16px !important; margin-top: 15px !important; }
     }
   </style>
+  <script>
+    // Dynamically scale the desktop layout to fit any mobile or tablet screen width
+    (function () {
+      const DESIGN_WIDTH = 990;
+      function adjustViewport() {
+        let meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'viewport';
+          document.head.appendChild(meta);
+        }
+        const screenW = window.screen ? Math.min(window.screen.width, window.innerWidth || window.screen.width) : window.innerWidth;
+        if (screenW < DESIGN_WIDTH) {
+          const scale = (screenW / DESIGN_WIDTH).toFixed(4);
+          meta.setAttribute('content', `width=${DESIGN_WIDTH}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=3.0, user-scalable=yes`);
+        } else {
+          meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        }
+      }
+      adjustViewport();
+      window.addEventListener('orientationchange', adjustViewport);
+      window.addEventListener('resize', adjustViewport);
+    })();
+  </script>
 </head>
 <body>
 

@@ -730,6 +730,9 @@
     const actualSheetName = findSheetByName("ATTENDANCE RECORD SUMMARY");
     if (!actualSheetName) {
       showStatus("Sheet 'ATTENDANCE RECORD SUMMARY' not found in the uploaded Excel file.", "error");
+      return;
+    }
+
     const isG12 = currentAdviser && parseInt(currentAdviser.gradeLevel, 10) === 12;
     const btn = document.getElementById(isG12 ? "btn-sync-g12-att" : "btn-sync-att");
     const origText = btn ? btn.innerText : "📅 Attendance Record Summary";

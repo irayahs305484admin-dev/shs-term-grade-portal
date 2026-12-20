@@ -677,10 +677,9 @@
     // Official Grade 11 SF9 column-to-subject mapping (K12:R116)
     const sheet = currentWorkbook.Sheets[actualSheetName];
     const detectedElectiveHeader = [
-      getCellVal(sheet, "R11"),
-      getCellVal(sheet, "R10"),
-      getCellVal(sheet, "R12")
-    ].find(v => v && isNaN(parseFloat(v))) || `Academic Elective (Term ${termNumber})`;
+      getCellVal(sheet, "R13"),
+      getCellVal(sheet, "R14")
+    ].filter(v => v && isNaN(parseFloat(v))).join(" ").trim() || `Academic Elective (Term ${termNumber})`;
 
     const g11SubjectMap = {
       K: "Effective Communication and Mabisang Komunikasyon",

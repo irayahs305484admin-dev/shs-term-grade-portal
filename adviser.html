@@ -275,22 +275,22 @@
       <div id="stats-section" class="stats-grid hidden">
         <div class="stat-card">
           <div class="stat-label">Total Learners Extracted</div>
-          <div class="stat-value" id="stat-total">0</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="index.html" target="_blank" class="btn btn-secondary">Open Student Portal ↗</a>
+          <button class="btn btn-secondary" style="border-color:#f59e0b; color:#b45309;" onclick="openDangerModal('clear')">Clear Section Data</button>
+          <button class="btn btn-danger" onclick="openDangerModal('delete')">Delete Section</button>
+          <button class="btn btn-danger" style="background:#475569;" onclick="logout()">Logout</button>
         </div>
-        <div class="stat-card">
-          <div class="stat-label">Male Learners (L11:M60)</div>
-          <div class="stat-value" id="stat-male">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Female Learners (Q11:R60)</div>
-          <div class="stat-value" id="stat-female">0</div>
-        </div>
-        <div class="stat-card">
-          <div class="stat-label">Ready to Sync</div>
-          <div style="margin-top:8px;">
-            <button id="sync-btn" class="btn btn-success btn-block" onclick="syncToGoogleSheets()">
-              ☁️ Sync Learners Roster
-            </button>
+      </div>
+
+      <!-- Custom Confirmation Modal (Clear / Delete Section) -->
+      <div id="confirm-modal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+          <h3 id="modal-title" style="font-size:17px; font-weight:800; color:#dc2626; margin-bottom:8px;">Confirm Action</h3>
+          <p id="modal-body" style="font-size:13px; color:#334155; line-height:1.5; margin-bottom:20px;"></p>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeDangerModal()">Cancel (Go Back)</button>
+            <button type="button" id="modal-confirm-btn" class="btn btn-danger" onclick="executeDangerAction()">Confirm</button>
           </div>
         </div>
       </div>
@@ -358,23 +358,72 @@
   let currentWorkbook = null;
   let currentAdviser = null;
   let authMode = "login";
+  let pendingDangerAction = null;
 
-  function switchAuthMode(mode) {
-    authMode = mode;
-    const isReg = mode === "register";
-    document.getElementById("register-fields").classList.toggle("hidden", !isReg);
-    document.getElementById("auth-title").innerText = isReg ? "Adviser First-Time Registration" : "Adviser Account Login";
-    document.getElementById("login-btn").innerText = isReg ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
-    document.getElementById("tab-login").className = isReg ? "btn btn-secondary" : "btn btn-primary";
-    document.getElementById("tab-register").className = isReg ? "btn btn-primary" : "btn btn-secondary";
-    document.getElementById("login-error").innerText = "";
+  function openDangerModal(type) {
+    if (!currentAdviser) return;
+    pendingDangerAction = type;
+    const modal = document.getElementById("confirm-modal");
+    const title = document.getElementById("modal-title");
+    const body = document.getElementById("modal-body");
+    const btn = document.getElementById("modal-confirm-btn");
+
+    if (type === "clear") {
+      title.innerText = "Clear All Section Data?";
+      body.innerHTML = `This will permanently clear all student names, LRNs, usernames, passwords, grades, and attendance records for <strong>Grade ${currentAdviser.gradeLevel} - ${currentAdviser.section}</strong>. Your adviser account and section sheet will remain active.`;
+      btn.innerText = "Yes, Clear All Data";
+    } else {
+      title.innerText = "Delete Entire Section & Adviser Account?";
+      body.innerHTML = `Are you sure you want to delete the whole section <strong>Grade ${currentAdviser.gradeLevel} - ${currentAdviser.section}</strong>?<br><br>This will permanently delete the section sheet, all grades &amp; attendance sheets, all students, and your adviser username (<code>${currentAdviser.username}</code>) and password from the list.`;
+      btn.innerText = "Yes, Delete Everything";
+    }
+    modal.classList.remove("hidden");
   }
 
-  function submitAuth() {
-    if (authMode === "register") {
-      adviserRegister();
-    } else {
-      adviserLogin();
+  function closeDangerModal() {
+    pendingDangerAction = null;
+    document.getElementById("confirm-modal").classList.add("hidden");
+  }
+
+  async function executeDangerAction() {
+    if (!currentAdviser || !pendingDangerAction) return;
+    const actionType = pendingDangerAction;
+    const btn = document.getElementById("modal-confirm-btn");
+    btn.disabled = true;
+    btn.innerText = "Processing...";
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: actionType === "clear" ? "clear_section_data" : "delete_section",
+          section: currentAdviser.section,
+          gradeLevel: currentAdviser.gradeLevel,
+          username: currentAdviser.username
+        })
+      });
+      const data = await response.json();
+      closeDangerModal();
+
+      if (data.status === "success") {
+        if (actionType === "clear") {
+          extractedStudents = [];
+          document.getElementById("stats-section").classList.add("hidden");
+          document.getElementById("preview-section").classList.add("hidden");
+          showStatus(data.message, "success");
+        } else {
+          logout();
+          document.getElementById("login-error").innerText = data.message;
+        }
+      } else {
+        showStatus("Action failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      closeDangerModal();
+      showStatus("Error connecting to server: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
     }
   }
 

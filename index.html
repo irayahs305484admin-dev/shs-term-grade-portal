@@ -734,10 +734,29 @@
     const attContainer = document.getElementById("attendance-container");
     if (attContainer) {
       if (data.attendance && data.attendance.length > 0) {
+        let totalSchoolDays = 0;
+        let totalPresent = 0;
+        let totalAbsent = 0;
+        let hasSchoolDays = false;
+        let hasPresent = false;
+        let hasAbsent = false;
+
         let attHtml = `<div class="table-wrapper"><table><thead><tr>`;
         attHtml += `<th>Month</th><th>No. of School Days</th><th>No. of Days Present</th><th>No. of Days Absent</th>`;
         attHtml += `</tr></thead><tbody>`;
         data.attendance.forEach(row => {
+          if (typeof row.schoolDays === "number" && !isNaN(row.schoolDays)) {
+            totalSchoolDays += row.schoolDays;
+            hasSchoolDays = true;
+          }
+          if (typeof row.present === "number" && !isNaN(row.present)) {
+            totalPresent += row.present;
+            hasPresent = true;
+          }
+          if (typeof row.absent === "number" && !isNaN(row.absent)) {
+            totalAbsent += row.absent;
+            hasAbsent = true;
+          }
           attHtml += `<tr>
             <td data-label="Month"><strong>${row.month}</strong></td>
             <td data-label="School Days">${row.schoolDays ?? '-'}</td>
@@ -745,6 +764,12 @@
             <td data-label="Absent">${row.absent ?? '-'}</td>
           </tr>`;
         });
+        attHtml += `<tr style="background:#eff6ff; font-weight:800;">
+          <td data-label="Month">TOTAL</td>
+          <td data-label="School Days">${hasSchoolDays ? totalSchoolDays : '-'}</td>
+          <td data-label="Present">${hasPresent ? totalPresent : '-'}</td>
+          <td data-label="Absent">${hasAbsent ? totalAbsent : '-'}</td>
+        </tr>`;
         attHtml += `</tbody></table></div>`;
         attContainer.innerHTML = attHtml;
       } else {

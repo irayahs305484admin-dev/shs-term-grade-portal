@@ -786,6 +786,10 @@
       const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
       const nonEmptyRows = matrix.filter(r => r.some(cell => String(cell).trim() !== ""));
 
+      // Explicitly extract No. of School Days (per month & school year) from B116:P117
+      const sdCols = ["B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P"];
+      const schoolDaysB116P117 = [116, 117].map(r => sdCols.map(c => getCellVal(sheet, `${c}${r}`)));
+
       const section = document.getElementById("section-name").value.trim() || "Grade 11";
       const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
         method: "POST",
@@ -795,13 +799,14 @@
           section: section,
           gradeLevel: currentAdviser ? (currentAdviser.gradeLevel || 11) : 11,
           sheetName: currentAdviser ? currentAdviser.sheetName : "",
-          rows: nonEmptyRows
+          rows: nonEmptyRows,
+          schoolDaysRange: schoolDaysB116P117
         })
       });
 
       const data = await response.json();
       if (data.status === "success") {
-        showStatus(`Attendance Record Summary synced! (${nonEmptyRows.length} rows recorded to Google Sheets.)`, "success");
+        showStatus(`Attendance Record Summary synced! (${nonEmptyRows.length} rows + B116:P117 school days recorded to Google Sheets.)`, "success");
       } else {
         showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
       }

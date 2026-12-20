@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iraya High School - Term Grade Portal</title>
+  <title>Iraya High School - Adviser SF9 Sync Portal</title>
+  <!-- SheetJS for parsing Excel SF9 files in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary-dark: #1e3a8a;
@@ -13,7 +15,6 @@
       --text-main: #1f2937;
       --text-muted: #6b7280;
       --border-color: #e5e7eb;
-      --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
       --shadow-md: 0 10px 25px -5px rgba(37, 99, 235, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     }
 
@@ -21,7 +22,7 @@
     body { background-color: #f8fafc; color: var(--text-main); padding: 20px 10px; }
 
     .container {
-      max-width: 950px;
+      max-width: 1050px;
       margin: 0 auto;
       background: #ffffff;
       border-radius: 12px;
@@ -30,38 +31,29 @@
       overflow: hidden;
     }
 
-    /* Branding Header */
     .school-header {
-      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
       padding: 20px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      border-bottom: 4px solid #1d4ed8;
+      border-bottom: 4px solid #2563eb;
       flex-wrap: wrap;
+      gap: 12px;
     }
 
     .brand-left { display: flex; align-items: center; gap: 16px; }
-
     .school-logo {
-      width: 54px;
-      height: 54px;
-      background: #ffffff;
-      color: var(--primary-dark);
+      width: 52px; height: 52px;
+      background: #ffffff; color: var(--primary-dark);
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      font-weight: 800;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
       flex-shrink: 0;
     }
-
-    .school-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
-    .school-info p { font-size: 12px; color: #dbeafe; font-weight: 500; }
+    .school-info h1 { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .school-info p { font-size: 12px; color: #dbeafe; }
 
     .portal-badge {
       background: rgba(255,255,255,0.15);
@@ -72,57 +64,99 @@
       font-weight: 600;
     }
 
-    .content-body { padding: 20px; }
+    .content-body { padding: 24px; }
 
-    /* Login Form */
-    .login-card { max-width: 400px; margin: 10px auto; }
-    .login-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 6px; }
-    .login-sub { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+    /* Login Card */
+    .login-card { max-width: 420px; margin: 20px auto; }
+    .login-title { font-size: 19px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 6px; }
+    .login-sub { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
     .form-group { margin-bottom: 16px; }
     label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
     input[type="text"], input[type="password"] {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 14px;
-      transition: all 0.2s ease;
+      width: 100%; padding: 12px 14px;
+      border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
     }
-    input[type="text"]:focus, input[type="password"]:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-    }
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
 
-    /* Buttons */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary { background: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+    .error-msg { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; }
+
+    /* Dashboard */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--primary-light); border: 1px solid #bfdbfe;
+      padding: 16px 20px; border-radius: 10px; margin-bottom: 20px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .adviser-name { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+    .adviser-meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .upload-box h3 { color: var(--primary-dark); margin-bottom: 6px; font-size: 16px; }
+    .upload-box p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
+    .file-input-wrap { margin: 12px auto; max-width: 360px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+
+    .status-banner {
+      padding: 12px 16px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      text-decoration: none;
+      margin-bottom: 16px;
     }
-    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
-    .btn-primary { background-color: var(--primary); color: #ffffff; }
-    .btn-primary:hover { background-color: #1d4ed8; }
-    .btn-secondary { background-color: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; }
-    .btn-secondary:hover { background-color: #e2e8f0; }
-    .btn-calc { background-color: #059669; color: #ffffff; }
-    .btn-calc:hover { background-color: #047857; }
-    .btn-print { background-color: #0284c7; color: #ffffff; }
-    .btn-print:hover { background-color: #0369a1; }
-    .btn-danger { background-color: #ef4444; color: #ffffff; }
-    .btn-danger:hover { background-color: #dc2626; }
+    .status-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .status-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
 
-    .error-msg { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; }
-    .hidden { display: none !important; }
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; padding: 10px 12px; font-weight: 700; color: #475569; border-bottom: 2px solid var(--border-color); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+    tr:nth-child(even) { background: #fbfcfd; }
+
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #fff; }
+    .badge-male { background: #2563eb; }
+    .badge-female { background: #db2777; }
 
     .hint-box {
       margin-top: 16px;
@@ -132,637 +166,1116 @@
       padding: 12px;
       font-size: 12px;
       color: #475569;
-      line-height: 1.5;
-    }
-
-    /* Student Profile Bar */
-    .profile-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background-color: var(--primary-light);
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
-    }
-    .student-name { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
-    .student-id { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
-    .student-grade-tag {
-      display: inline-block;
-      margin-top: 6px;
-      background: #dbeafe;
-      color: #1e40af;
-      padding: 3px 10px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .action-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* Desktop Table Styles */
-    .table-wrapper { width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
-    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
-    th { background-color: #f8fafc; color: #475569; font-weight: 700; padding: 12px 14px; border-bottom: 2px solid var(--border-color); }
-    td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
-    tr:last-child td { border-bottom: none; }
-    tr:nth-child(even) { background-color: #fbfcfd; }
-
-    /* Badges */
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; background-color: #3b82f6; display: inline-block; }
-    .badge-elective { background-color: var(--accent-teal); }
-    .badge-passed { background-color: #16a34a; }
-    .badge-failed { background-color: #dc2626; }
-
-    /* GWA Banner */
-    .gwa-banner {
-      margin-top: 20px;
-      padding: 16px 20px;
-      background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
-      border-left: 5px solid var(--primary);
-      border-radius: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .gwa-label { font-size: 15px; font-weight: 600; color: var(--primary-dark); }
-    .gwa-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
-
-    .calc-box {
-      margin-top: 15px;
-      text-align: center;
-      padding: 12px;
-      background: #f0fdf4;
-      border: 1px dashed #059669;
-      border-radius: 8px;
-    }
-
-    /* Mobile Responsive Layout */
-    @media screen and (max-width: 640px) {
-      body { padding: 10px 5px; }
-      .content-body { padding: 15px 12px; }
-      .school-header { padding: 16px; gap: 12px; }
-      .school-logo { width: 44px; height: 44px; font-size: 16px; }
-      .school-info h1 { font-size: 16px; }
-      .school-info p { font-size: 11px; }
-      .profile-bar { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px; }
-      .action-toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-      .action-toolbar .btn { padding: 8px 4px; font-size: 11px; white-space: nowrap; }
-      .table-wrapper { border: none; }
-      table, thead, tbody, th, td, tr { display: block; width: 100%; }
-      thead { display: none; }
-      tr { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; padding: 12px 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
-      td { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; text-align: right; }
-      td:last-child { border-bottom: none; }
-      td::before { content: attr(data-label); font-weight: 700; color: #64748b; text-align: left; padding-right: 12px; }
-      td[data-label="Subject Name"] { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
-      td[data-label="Final Rating"], td[data-label="Final Grade"] { background-color: #eff6ff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; font-size: 14px; color: var(--primary-dark); }
-      .gwa-banner { flex-direction: column; gap: 6px; text-align: center; padding: 14px; }
-      .gwa-value { font-size: 20px; }
-    }
-
-    /* Print Layout */
-    @media print {
-      body { background: #ffffff !important; padding: 0 !important; }
-      .container { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; border-radius: 0 !important; }
-      .no-print, .action-toolbar, #login-section, .calc-box, .portal-badge { display: none !important; }
-      .school-header { background: #1e3a8a !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 15px !important; }
-      .school-logo { background: #ffffff !important; color: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .profile-bar { background: #eff6ff !important; border: 1px solid #bfdbfe !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 14px 18px !important; margin-bottom: 15px !important; }
-      .table-wrapper { border: 1px solid #cbd5e1 !important; margin-top: 10px !important; width: 100% !important; }
-      table { display: table !important; width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
-      thead { display: table-header-group !important; }
-      tbody { display: table-row-group !important; }
-      tr { display: table-row !important; background: transparent !important; border: none !important; box-shadow: none !important; page-break-inside: avoid; }
-      th, td { display: table-cell !important; padding: 8px 10px !important; border-bottom: 1px solid #cbd5e1 !important; border-right: 1px solid #e2e8f0 !important; font-size: 11px !important; vertical-align: middle !important; }
-      th:last-child, td:last-child { border-right: none !important; }
-      th { background-color: #f1f5f9 !important; color: #1f2937 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700 !important; }
-      td::before { display: none !important; }
-      .col-term { width: 10%; text-align: left !important; }
-      .col-type { width: 10%; text-align: center !important; }
-      .col-subject { width: 32%; text-align: left !important; }
-      .col-units { width: 8%; text-align: center !important; }
-      .col-term-grade { width: 8%; text-align: center !important; }
-      .col-final { width: 12%; text-align: right !important; }
-      .col-remark { width: 12%; text-align: center !important; }
-      .gwa-banner { background: #eff6ff !important; border-left: 5px solid #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 16px !important; margin-top: 15px !important; }
     }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- School Header -->
   <div class="school-header">
     <div class="brand-left">
       <div class="school-logo">IHS</div>
       <div class="school-info">
         <h1>Iraya High School</h1>
-        <p>School ID: 305484 | School Year: 2026-2027</p>
+        <p>School ID: 305484 | Grade 11 SF9 Auto-Sync System (SY 2026-2027)</p>
       </div>
     </div>
-    <span class="portal-badge">Learner Portal</span>
+    <span class="portal-badge">Adviser Portal</span>
   </div>
 
   <div class="content-body">
-    <!-- Login Section -->
+    <!-- Adviser Login Section -->
     <div id="login-section" class="login-card">
-      <div class="login-title">Learner Grade Access Portal</div>
-      <div class="login-sub">View and print your official term grades</div>
+      <div class="login-title" id="auth-title">Adviser Account Login</div>
+
+      <!-- Mode Switch Tabs -->
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button type="button" id="tab-login" class="btn btn-primary" style="flex:1;" onclick="switchAuthMode('login')">Login</button>
+        <button type="button" id="tab-register" class="btn btn-secondary" style="flex:1;" onclick="switchAuthMode('register')">First-Time Register</button>
+      </div>
+
+      <!-- Registration Extra Fields -->
+      <div id="register-fields" class="hidden">
+        <div class="form-group">
+          <label for="reg-fullname">Adviser Full Name</label>
+          <input type="text" id="reg-fullname" placeholder="e.g., Juan Dela Cruz">
+        </div>
+        <div class="form-group">
+          <label for="reg-grade">Grade Level</label>
+          <select id="reg-grade" style="width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-section">Section Name (Locked to your account)</label>
+          <input type="text" id="reg-section" placeholder="e.g., STEM A or HUMSS B">
+        </div>
+      </div>
 
       <div class="form-group">
-        <label for="username">Username</label>
-        <input type="text" id="username" placeholder="Enter your First Name (Proper Case)" autocomplete="username" onkeydown="if(event.key==='Enter') login()">
+        <label for="adv-username">Adviser Username</label>
+        <input type="text" id="adv-username" placeholder="Enter username (sample)" onkeydown="if(event.key==='Enter') submitAuth()">
       </div>
       <div class="form-group">
-        <label for="password">Password (LRN)</label>
-        <input type="password" id="password" placeholder="Enter your 12-digit LRN" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+        <label for="adv-password">Password</label>
+        <input type="password" id="adv-password" placeholder="Enter password (1234)" onkeydown="if(event.key==='Enter') submitAuth()">
       </div>
-      <button id="login-btn" class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
-      <div id="error-msg" class="error-msg"></div>
+      <button class="btn btn-primary btn-block" id="login-btn" onclick="submitAuth()">Login to Adviser Dashboard</button>
+      <div id="login-error" class="error-msg"></div>
     </div>
 
-    <!-- Dashboard Section -->
+    <!-- Adviser Dashboard -->
     <div id="dashboard-section" class="hidden">
-      <!-- Profile Card -->
-      <div class="profile-bar">
+      <div class="top-bar">
         <div>
-          <div id="student-name" class="student-name">Learner Name</div>
-          <div id="student-id-display" class="student-id">Student ID: -</div>
-          <span id="student-grade" class="student-grade-tag">Grade -</span>
+          <div id="adviser-name-display" class="adviser-name">Sample Grade 11 Adviser</div>
+          <div id="adviser-section-display" class="adviser-meta">Grade 11 - Sample Section</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a href="index.html" target="_blank" class="btn btn-secondary">Open Student Portal ↗</a>
+          <button class="btn btn-danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Section Name & File Upload -->
+      <div class="upload-box">
+        <h3>Upload Grade 11 or Grade 12 SF9 Excel File (.xlsx)</h3>
+        <p>Reads <strong>INPUT DATA</strong> sheet: Male (<code>L11:L60</code> &amp; <code>M11:M60</code>) and Female (<code>Q11:Q60</code> &amp; <code>R11:R60</code>)</p>
+
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; max-width:520px; margin:0 auto 12px auto; text-align:left;">
+          <div class="form-group" style="flex:1; min-width:160px; margin-bottom:0;">
+            <label for="upload-grade-level">SF9 Grade Level</label>
+            <select id="upload-grade-level" onchange="switchGradeLevelUI(this.value)" style="width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff;">
+              <option value="11">Grade 11 SF9</option>
+              <option value="12">Grade 12 SF9</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1.4; min-width:200px; margin-bottom:0;">
+            <label for="section-name">Locked Section Name</label>
+            <input type="text" id="section-name" value="Grade 11 - Sample Section" readonly style="background:#f1f5f9; color:#334155; cursor:not-allowed;">
+          </div>
         </div>
 
-        <div class="action-toolbar no-print">
-          <button id="sync-btn" class="btn btn-secondary" onclick="syncData()">
-            🔄 Sync Data
-          </button>
-          <button class="btn btn-print" onclick="window.print()">
-            🖨️ Print
-          </button>
-          <button class="btn btn-danger" onclick="logout()">
-            Logout
+        <div class="file-input-wrap">
+          <input type="file" id="sf9-file" accept=".xlsx,.xls" onchange="handleFileSelected(event)">
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner status-info hidden"></div>
+
+      <!-- Summary Stats -->
+      <div id="stats-section" class="stats-grid hidden">
+        <div class="stat-card">
+          <div class="stat-label">Total Learners Extracted</div>
+          <div id="stat-total" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Male (L11:M60)</div>
+          <div id="stat-male" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Female (Q11:R60)</div>
+          <div id="stat-female" class="stat-value">0</div>
+        </div>
+        <div class="stat-card" style="display:flex; align-items:center; justify-content:center;">
+          <button id="sync-btn" class="btn btn-success btn-block" onclick="syncToGoogleSheets()">
+            ☁️ Sync Learners Roster
           </button>
         </div>
       </div>
 
-      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px;">Academic Performance (SF9 Report on Learning Progress)</h3>
-      <div id="grades-container"></div>
+      <!-- Section Management Actions -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; justify-content:flex-end;">
+        <button class="btn btn-secondary" style="border-color:#f59e0b; color:#b45309;" onclick="openDangerModal('clear')">Clear Section Data</button>
+        <button class="btn btn-danger" onclick="openDangerModal('delete')">Delete Section</button>
+      </div>
 
-      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 22px 0 12px 0;">Attendance Record Summary</h3>
-      <div id="attendance-container"></div>
+      <!-- Custom Confirmation Modal (Clear / Delete Section) -->
+      <div id="confirm-modal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); display:flex; align-items:center; justify-content:center; z-index:999; padding:16px;">
+        <div style="background:#fff; border-radius:12px; max-width:440px; width:100%; padding:24px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.2);">
+          <h3 id="modal-title" style="font-size:17px; font-weight:800; color:#dc2626; margin-bottom:8px;">Confirm Action</h3>
+          <p id="modal-body" style="font-size:13px; color:#334155; line-height:1.5; margin-bottom:20px;"></p>
+          <div style="display:flex; justify-content:flex-end; gap:10px;">
+            <button type="button" class="btn btn-secondary" onclick="closeDangerModal()">Cancel (Go Back)</button>
+            <button type="button" id="modal-confirm-btn" class="btn btn-danger" onclick="executeDangerAction()">Confirm</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Term Summary & Attendance Sync Buttons -->
+      <div id="term-sync-panel" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <h3 id="term-sync-heading" style="font-size:14px; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">
+          Record &amp; Sync Subject Grades &amp; Attendance
+        </h3>
+        <p id="term-sync-desc" style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          Click each button below to extract and sync the corresponding sheet from your uploaded SF9 Excel workbook to Google Sheets.
+        </p>
+        <!-- Grade 11 Buttons -->
+        <div id="g11-sync-buttons" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <button id="btn-sync-t1" class="btn btn-primary" onclick="syncTermSummary('TERM 1 SUMMARY', 1, 'K', 'R')">
+            📊 Term 1 Summary
+          </button>
+          <button id="btn-sync-t2" class="btn btn-primary" onclick="syncTermSummary('TERM 2 SUMMARY', 2, 'K', 'R')">
+            📊 Term 2 Summary
+          </button>
+          <button id="btn-sync-t3" class="btn btn-primary" onclick="syncTermSummary('TERM 3 SUMMARY', 3, 'K', 'R')">
+            📊 Term 3 Summary
+          </button>
+          <button id="btn-sync-att" class="btn btn-success" onclick="syncAttendanceSummary()">
+            📅 Attendance Record Summary
+          </button>
+        </div>
+        <!-- Grade 12 Buttons -->
+        <div id="g12-sync-buttons" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <button id="btn-sync-g12-summary" class="btn btn-primary" onclick="syncTermSummary('SUMMARY', 'FINAL', 'K', 'V')">
+            📊 Summary (K12:V116)
+          </button>
+          <button id="btn-sync-g12-att" class="btn btn-success" onclick="syncAttendanceSummary()">
+            📅 Attendance Record Summary
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Table -->
+      <div id="preview-section" class="hidden">
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px;">Extracted Learners Preview</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>LRN / Student ID</th>
+                <th>Full Name</th>
+                <th>Sex</th>
+                <th>Section</th>
+                <th>Default Student Login</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Synced Grades Viewer (Adviser Portal) -->
+      <div id="synced-grades-panel" style="margin-top:24px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Synced Learner Grades &amp; Attendance Viewer</h3>
+            <p style="font-size:12px; color:var(--text-muted);">View recorded grades per term and attendance directly from Google Sheets.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('1')">View Term 1</button>
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('2')">View Term 2</button>
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('3')">View Term 3</button>
+            <button type="button" class="btn btn-secondary g12-view-btn hidden" onclick="viewSyncedGrades('FINAL')">View Summary</button>
+            <button type="button" class="btn btn-success" onclick="viewSyncedAttendance()">📅 View Attendance</button>
+          </div>
+        </div>
+        <div id="synced-grades-status" class="status-banner status-info hidden"></div>
+        <div id="synced-grades-table-wrap" class="table-wrapper hidden">
+          <table id="synced-grades-table">
+            <thead id="synced-grades-thead"></thead>
+            <tbody id="synced-grades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage & Export Student Credentials -->
+      <div id="credentials-panel" style="margin-top:24px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Manage &amp; Download Student Logins</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Edit learner usernames/passwords in Google Sheets or download the login list as an Excel file.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="loadSectionLearners()">🔄 Load Student Logins</button>
+            <button type="button" class="btn btn-success" onclick="downloadCredentialsExcel()">📥 Download Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div id="credentials-status" class="status-banner status-info hidden"></div>
+        <div id="credentials-table-wrap" class="table-wrapper hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>LRN / Student ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="credentials-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  // Replace with your Google Apps Script Web App URL
+  // Replace with your deployed Google Apps Script Web App URL
   const API_URL = "https://script.google.com/macros/s/AKfycbxiLEJsJHIMMjSzDD3JHBmkAxJpxaRdiF3wAD6iAxBrtkjk11pxgYCUQcRQua4FyctK/exec";
 
-  let currentCredentials = { username: "", password: "" };
-  let currentStudentData = null;
+  let extractedStudents = [];
+  let extractedGrades = [];
+  let currentWorkbook = null;
+  let currentAdviser = null;
+  let authMode = "login";
+  let pendingDangerAction = null;
 
-  async function login() {
-    const user = document.getElementById("username").value.trim();
-    const pass = document.getElementById("password").value.trim();
-    const errorMsg = document.getElementById("error-msg");
-    const loginBtn = document.getElementById("login-btn");
+  function switchAuthMode(mode) {
+    authMode = mode;
+    const isReg = mode === "register";
+    document.getElementById("register-fields").classList.toggle("hidden", !isReg);
+    document.getElementById("tab-login").className = isReg ? "btn btn-secondary" : "btn btn-primary";
+    document.getElementById("tab-register").className = isReg ? "btn btn-primary" : "btn btn-secondary";
+    document.getElementById("auth-title").innerText = isReg ? "First-Time Adviser Registration" : "Adviser Account Login";
+    document.getElementById("login-btn").innerText = isReg ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
+    document.getElementById("login-error").innerText = "";
+  }
 
-    errorMsg.innerText = "";
-    if (!user || !pass) {
-      errorMsg.innerText = "Please enter both username and password.";
-      return;
+  function submitAuth() {
+    if (authMode === "register") {
+      adviserRegister();
+    } else {
+      adviserLogin();
     }
-
-    loginBtn.disabled = true;
-    loginBtn.innerText = "Signing in...";
-
-    currentCredentials = { username: user, password: pass };
-    await fetchAndRenderGrades();
-
-    loginBtn.disabled = false;
-    loginBtn.innerText = "Login to View Grades";
   }
 
-  async function syncData() {
-    const syncBtn = document.getElementById("sync-btn");
-    syncBtn.innerText = "🔄 Syncing...";
-    syncBtn.disabled = true;
+  function openDangerModal(type) {
+    if (!currentAdviser) return;
+    pendingDangerAction = type;
+    const modal = document.getElementById("confirm-modal");
+    const title = document.getElementById("modal-title");
+    const body = document.getElementById("modal-body");
+    const btn = document.getElementById("modal-confirm-btn");
 
-    await fetchAndRenderGrades();
-
-    setTimeout(() => {
-      syncBtn.innerText = "🔄 Sync Data";
-      syncBtn.disabled = false;
-    }, 400);
+    if (type === "clear") {
+      title.innerText = "Clear All Section Data?";
+      body.innerHTML = `This will permanently clear all student names, LRNs, usernames, passwords, grades, and attendance records for <strong>Grade ${currentAdviser.gradeLevel} - ${currentAdviser.section}</strong>. Your adviser account and section sheet will remain active.`;
+      btn.innerText = "Yes, Clear All Data";
+    } else {
+      title.innerText = "Delete Entire Section & Adviser Account?";
+      body.innerHTML = `Are you sure you want to delete the whole section <strong>Grade ${currentAdviser.gradeLevel} - ${currentAdviser.section}</strong>?<br><br>This will permanently delete the section sheet, all grades &amp; attendance sheets, all students, and your adviser username (<code>${currentAdviser.username}</code>) and password from the list.`;
+      btn.innerText = "Yes, Delete Everything";
+    }
+    modal.classList.remove("hidden");
   }
 
-  async function fetchAndRenderGrades() {
-    const errorMsg = document.getElementById("error-msg");
+  function closeDangerModal() {
+    pendingDangerAction = null;
+    document.getElementById("confirm-modal").classList.add("hidden");
+  }
+
+  async function executeDangerAction() {
+    if (!currentAdviser || !pendingDangerAction) return;
+    const actionType = pendingDangerAction;
+    const btn = document.getElementById("modal-confirm-btn");
+    btn.disabled = true;
+    btn.innerText = "Processing...";
 
     try {
-      const cacheBustUrl = `${API_URL}?_t=${Date.now()}`;
-
-      const response = await fetch(cacheBustUrl, {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
         method: "POST",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
-          ...currentCredentials,
-          _timestamp: Date.now()
+          action: actionType === "clear" ? "clear_section_data" : "delete_section",
+          section: currentAdviser.section,
+          gradeLevel: currentAdviser.gradeLevel,
+          username: currentAdviser.username
+        })
+      });
+      const data = await response.json();
+      closeDangerModal();
+
+      if (data.status === "success") {
+        if (actionType === "clear") {
+          extractedStudents = [];
+          document.getElementById("stats-section").classList.add("hidden");
+          document.getElementById("preview-section").classList.add("hidden");
+          showStatus(data.message, "success");
+        } else {
+          logout();
+          document.getElementById("login-error").innerText = data.message;
+        }
+      } else {
+        showStatus("Action failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      closeDangerModal();
+      showStatus("Error connecting to server: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function adviserRegister() {
+    const fullName = document.getElementById("reg-fullname").value.trim();
+    const gradeLevel = parseInt(document.getElementById("reg-grade").value, 10) || 11;
+    const section = document.getElementById("reg-section").value.trim();
+    const username = document.getElementById("adv-username").value.trim();
+    const password = document.getElementById("adv-password").value.trim();
+    const errorEl = document.getElementById("login-error");
+    errorEl.innerText = "";
+
+    if (!fullName || !section || !username || !password) {
+      errorEl.innerText = "Please fill out all registration fields.";
+      return;
+    }
+
+    const btn = document.getElementById("login-btn");
+    btn.disabled = true;
+    btn.innerText = "Registering...";
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "adviser_register",
+          fullName, gradeLevel, section, username, password
+        })
+      });
+      const data = await response.json();
+      if (data.status === "success") {
+        currentAdviser = data.adviser;
+        openDashboard();
+      } else {
+        errorEl.innerText = data.message || "Registration failed.";
+      }
+    } catch (err) {
+      errorEl.innerText = "Unable to connect to server. Please check your Apps Script Web App URL.";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Register & Create Section Sheet";
+    }
+  }
+
+  function showStatus(msg, type = "info") {
+    const banner = document.getElementById("status-banner");
+    banner.className = `status-banner status-${type}`;
+    banner.innerText = msg;
+    banner.classList.remove("hidden");
+  }
+
+  async function adviserLogin() {
+    const username = document.getElementById("adv-username").value.trim();
+    const password = document.getElementById("adv-password").value.trim();
+    const errorEl = document.getElementById("login-error");
+    const loginBtn = document.getElementById("login-btn");
+    errorEl.innerText = "";
+
+    if (!username || !password) {
+      errorEl.innerText = "Please enter both username and password.";
+      return;
+    }
+
+    // Show signing-in indicator
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Signing in...";
+
+    // Fast client-side check for sample account if offline/testing, while still trying API
+    if (username.toLowerCase() === "sample" && password === "1234") {
+      currentAdviser = {
+        username: "sample",
+        fullName: "Sample Grade 11 Adviser",
+        gradeLevel: 11,
+        section: "Sample Section",
+        sheetName: "G11-Sample Section"
+      };
+      loginBtn.disabled = false;
+      loginBtn.innerText = "Login to Adviser Dashboard";
+      openDashboard();
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "adviser_login", username, password })
+      });
+      const data = await response.json();
+      if (data.status === "success") {
+        currentAdviser = data.adviser;
+        openDashboard();
+      } else {
+        errorEl.innerText = "Incorrect Username or Password, try again";
+      }
+    } catch (err) {
+      errorEl.innerText = "Unable to connect to server. Use sample / 1234 for offline preview.";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.innerText = authMode === "register" ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
+    }
+  }
+
+  function openDashboard() {
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("dashboard-section").classList.remove("hidden");
+    document.getElementById("adviser-name-display").innerText = currentAdviser.fullName;
+    const gl = parseInt(currentAdviser.gradeLevel, 10) || 11;
+    document.getElementById("adviser-section-display").innerText = `Grade ${gl} - ${currentAdviser.section} (Sheet: ${currentAdviser.sheetName || `G${gl}-${currentAdviser.section}`})`;
+    document.getElementById("section-name").value = currentAdviser.section;
+    document.getElementById("upload-grade-level").value = String(gl);
+
+    switchGradeLevelUI(gl);
+  }
+
+  function switchGradeLevelUI(gradeLevel) {
+    const gl = parseInt(gradeLevel, 10) || 11;
+    if (currentAdviser) {
+      currentAdviser.gradeLevel = gl;
+    }
+
+    const g11Btns = document.getElementById("g11-sync-buttons");
+    const g12Btns = document.getElementById("g12-sync-buttons");
+    const heading = document.getElementById("term-sync-heading");
+    const desc = document.getElementById("term-sync-desc");
+
+    if (gl === 12) {
+      g11Btns.classList.add("hidden");
+      g12Btns.classList.remove("hidden");
+      document.querySelectorAll(".g11-view-btn").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".g12-view-btn").forEach(el => el.classList.remove("hidden"));
+      heading.innerText = "Record & Sync Grade 12 Summary (K12:V116) & Attendance";
+      desc.innerText = "Click Summary to extract K12:V116 from SUMMARY, and Attendance Record Summary to sync monthly attendance.";
+    } else {
+      g11Btns.classList.remove("hidden");
+      g12Btns.classList.add("hidden");
+      document.querySelectorAll(".g11-view-btn").forEach(el => el.classList.remove("hidden"));
+      document.querySelectorAll(".g12-view-btn").forEach(el => el.classList.add("hidden"));
+      heading.innerText = "Record & Sync Grade 11 Subject Grades (K12:R116) & Attendance";
+      desc.innerText = "Click each button below to extract K12:R116 from TERM 1/2/3 SUMMARY and ATTENDANCE RECORD SUMMARY.";
+    }
+  }
+  async function syncTermSummary(sheetLabel, termNumber, startCol = "K", endCol = "R") {
+    if (!currentWorkbook) {
+      showStatus("Please upload an SF9 Excel file first.", "error");
+      return;
+    }
+
+    const actualSheetName = findSheetByName(sheetLabel);
+    if (!actualSheetName) {
+      showStatus(`Sheet '${sheetLabel}' not found in the uploaded Excel file.`, "error");
+      return;
+    }
+
+    const isG12Summary = String(termNumber).toUpperCase() === "FINAL";
+    const btn = document.getElementById(isG12Summary ? "btn-sync-g12-summary" : `btn-sync-t${termNumber}`);
+    const origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = `⏳ Syncing ${sheetLabel}...`;
+
+    const allCols = ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V"];
+    const startIdx = allCols.indexOf(startCol);
+    const endIdx = allCols.indexOf(endCol);
+    const cols = allCols.slice(startIdx, endIdx + 1);
+
+    // Official Grade 11 SF9 column-to-subject mapping (K12:R116)
+    const sheet = currentWorkbook.Sheets[actualSheetName];
+    const detectedElectiveHeader = [
+      getCellVal(sheet, "R11"),
+      getCellVal(sheet, "R10"),
+      getCellVal(sheet, "R12")
+    ].find(v => v && isNaN(parseFloat(v))) || `Academic Elective (Term ${termNumber})`;
+
+    const g11SubjectMap = {
+      K: "Effective Communication and Mabisang Komunikasyon",
+      L: "Effective Communication",
+      M: "Mabisang Komunikasyon",
+      N: "General Mathematics",
+      O: "General Science",
+      P: "Life and Career Skills",
+      Q: "Pag-Aaral ng Kasaysayan at Lipunang Pilipino",
+      R: detectedElectiveHeader
+    };
+
+    const gradeLevelVal = currentAdviser ? (parseInt(currentAdviser.gradeLevel, 10) || 11) : 11;
+    const g12DefaultNames = [
+      "Academic Elective 4", "Academic Elective 5", "Academic Elective 6", "Academic Elective 7",
+      "Academic Elective 8", "Academic Elective 9", "Academic Elective 10", "Academic Elective 11",
+      "Academic Elective 12", "Academic Elective 13", "Academic Elective 14", "Academic Elective 15"
+    ];
+
+    const headers = (gradeLevelVal === 11 && !isG12Summary)
+      ? cols.map(c => g11SubjectMap[c] || c)
+      : cols.map((c, idx) => {
+          const detected = getCellVal(sheet, `${c}14`);
+          return (detected && isNaN(parseFloat(detected))) ? detected : (g12DefaultNames[idx] || c);
+        });
+
+    showStatus(`Reading range ${startCol}12:${endCol}116 (and Learner Names C16:E116) from '${actualSheetName}'...`, "info");
+
+    try {
+      const rows = [];
+
+      for (let r = 12; r <= 116; r++) {
+        // Base the name of the learner on columns C:E (rows 16 to 116)
+        const learnerName = (r >= 16)
+          ? [getCellVal(sheet, `C${r}`), getCellVal(sheet, `D${r}`), getCellVal(sheet, `E${r}`)]
+              .filter(Boolean)
+              .join(" ")
+              .trim()
+          : "";
+
+        const rowData = cols.map(c => getCellVal(sheet, `${c}${r}`));
+        const hasData = learnerName !== "" || rowData.some(v => v !== "");
+        if (hasData) {
+          rows.push({ row: r, learnerName: learnerName, values: rowData });
+        }
+      }
+
+      const section = document.getElementById("section-name").value.trim() || "Grade 11";
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_term_summary",
+          term: termNumber,
+          termLabel: sheetLabel,
+          rangeLabel: `${startCol}12:${endCol}116`,
+          columns: cols,
+          headers: headers,
+          section: section,
+          gradeLevel: gradeLevelVal,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          rows: rows
         })
       });
 
       const data = await response.json();
-
-      if (data.status === "error") {
-        errorMsg.innerText = "Incorrect Username or Password, try again";
+      if (data.status === "success") {
+        showStatus(`${sheetLabel} synced! (${rows.length} rows from ${startCol}12:${endCol}116 recorded to Google Sheets.)`, "success");
       } else {
-        currentStudentData = data;
-        renderDashboard(data);
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
       }
     } catch (err) {
-      errorMsg.innerText = "Unable to connect to server. Check your connection.";
-      console.error("Fetch Error:", err);
+      console.error(err);
+      showStatus("Error syncing " + sheetLabel + ": " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = origText;
     }
   }
 
-  function renderDashboard(data) {
-    document.getElementById("login-section").classList.add("hidden");
-    document.getElementById("dashboard-section").classList.remove("hidden");
-
-    document.getElementById("student-name").innerText = data.student.fullName;
-    document.getElementById("student-id-display").innerText = `Student ID: ${data.student.studentId}`;
-    document.getElementById("student-grade").innerText = `Grade ${data.student.gradeLevel}`;
-
-    const container = document.getElementById("grades-container");
-    container.innerHTML = "";
-
-    let html = `<div class="table-wrapper"><table>`;
-
-    if (data.student.gradeLevel === 11) {
-      // Grade 11 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT
-      const gradesList = Array.isArray(data.grades) ? data.grades : [];
-
-      const findSubj = (keywords) => gradesList.find(g => {
-        const name = String(g.subjectName || "").toLowerCase();
-        return keywords.every(k => name.includes(k));
-      }) || null;
-
-      const coreRows = [
-        { label: "Effective Communication / Mabisang Komunikasyon", match: findSubj(["effective", "mabisang"]), units: 6, isSub: false },
-        { label: "Effective Communication", match: gradesList.find(g => String(g.subjectName || "").toLowerCase().trim() === "effective communication") || null, units: "", isSub: true },
-        { label: "Mabisang Komunikasyon", match: gradesList.find(g => String(g.subjectName || "").toLowerCase().trim() === "mabisang komunikasyon") || null, units: "", isSub: true },
-        { label: "General Mathematics", match: findSubj(["general mathematics"]), units: 6, isSub: false },
-        { label: "General Science", match: findSubj(["general science"]), units: 6, isSub: false },
-        { label: "Life and Career Skills", match: findSubj(["life and career"]), units: 6, isSub: false },
-        { label: "Pag-Aaral ng Kasaysayan at Lipunang Pilipino", match: findSubj(["kasaysayan"]), units: 6, isSub: false }
-      ];
-
-      const electivesList = gradesList.filter(g => String(g.subjectName || "").toLowerCase().includes("elective"));
-      const electiveRows = [
-        { label: "Academic Elective 1", activeTerm: 1, match: electivesList[0] || null, units: 3 },
-        { label: "Academic Elective 2", activeTerm: 2, match: electivesList[1] || null, units: 3 },
-        { label: "Academic Elective 3", activeTerm: 3, match: electivesList[2] || null, units: 3 }
-      ];
-
-      let totalWeighted = 0;
-      let totalUnitsEarned = 0;
-
-      html = `
-        <div style="text-align:center; font-weight:800; font-size:15px; color:#111827; margin-bottom:8px; letter-spacing:0.3px;">
-          LEARNING PROGRESS AND ACHIEVEMENT
-        </div>
-        <div class="table-wrapper" style="border:1.5px solid #334155;">
-          <table style="border-collapse:collapse;">
-            <thead>
-              <tr>
-                <th rowspan="2" style="width:40%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Learning Areas</th>
-                <th colspan="3" style="border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">TERM</th>
-                <th rowspan="2" style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Units</th>
-                <th rowspan="2" style="width:12%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Final<br>Grade</th>
-                <th rowspan="2" style="width:14%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Remarks</th>
-              </tr>
-              <tr>
-                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T1</th>
-                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T2</th>
-                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T3</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
-                  Core Subjects
-                </td>
-              </tr>`;
-
-      coreRows.forEach(row => {
-        const m = row.match || {};
-        const t1 = m.term1 !== null && m.term1 !== undefined ? m.term1 : "";
-        const t2 = m.term2 !== null && m.term2 !== undefined ? m.term2 : "";
-        const t3 = m.term3 !== null && m.term3 !== undefined ? m.term3 : "";
-
-        let finalGrade = "";
-        let remarkHtml = "";
-
-        if (!row.isSub) {
-          const validTerms = [t1, t2, t3].filter(v => v !== "" && !isNaN(parseFloat(v)));
-          if (validTerms.length === 3) {
-            const fg = Math.round(validTerms.reduce((a, b) => a + parseFloat(b), 0) / 3);
-            finalGrade = fg;
-            totalWeighted += fg * row.units;
-            totalUnitsEarned += row.units;
-            remarkHtml = fg >= 75
-              ? `<span class="badge badge-passed">Passed</span>`
-              : `<span class="badge badge-failed">Failed</span>`;
-          }
-        }
-
-        const labelStyle = row.isSub
-          ? "border:1px solid #475569; padding:7px 12px 7px 28px; font-style:italic;"
-          : "border:1px solid #475569; padding:8px 12px;";
-
-        html += `
-          <tr>
-            <td data-label="Learning Area" style="${labelStyle}">${row.label}</td>
-            <td data-label="T1" style="border:1px solid #475569; text-align:center;">${t1}</td>
-            <td data-label="T2" style="border:1px solid #475569; text-align:center;">${t2}</td>
-            <td data-label="T3" style="border:1px solid #475569; text-align:center;">${t3}</td>
-            <td data-label="Units" style="border:1px solid #475569; text-align:center; font-weight:700;">${row.units}</td>
-            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700;">${finalGrade}</td>
-            <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${remarkHtml}</td>
-          </tr>`;
-      });
-
-      html += `
-              <tr>
-                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
-                  Elective Subjects
-                </td>
-              </tr>`;
-
-      electiveRows.forEach(row => {
-        const m = row.match || {};
-        const displayName = m.subjectName || row.label;
-        const activeVal = row.activeTerm === 1 ? m.term1 : (row.activeTerm === 2 ? m.term2 : m.term3);
-        const fallbackVal = [m.term1, m.term2, m.term3, m.finalRating].find(v => v !== null && v !== undefined && !isNaN(parseFloat(v)));
-        const score = (activeVal !== null && activeVal !== undefined && !isNaN(parseFloat(activeVal)))
-          ? Math.round(parseFloat(activeVal))
-          : (fallbackVal !== undefined ? Math.round(parseFloat(fallbackVal)) : null);
-
-        if (score !== null) {
-          totalWeighted += score * row.units;
-          totalUnitsEarned += row.units;
-        }
-
-        const remarkHtml = score !== null
-          ? (score >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
-          : "";
-
-        const inactiveBg = "background-color:#9ca3af;";
-        const t1Cell = row.activeTerm === 1
-          ? `<td data-label="T1" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
-          : `<td data-label="T1" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-        const t2Cell = row.activeTerm === 2
-          ? `<td data-label="T2" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
-          : `<td data-label="T2" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-        const t3Cell = row.activeTerm === 3
-          ? `<td data-label="T3" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
-          : `<td data-label="T3" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-
-        html += `
-          <tr>
-            <td data-label="Learning Area" style="border:1px solid #475569; padding:8px 12px;">${displayName}</td>
-            ${t1Cell}
-            ${t2Cell}
-            ${t3Cell}
-            <td data-label="Units" style="border:1px solid #475569; text-align:center; font-weight:700;">${row.units}</td>
-            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700;">${score !== null ? score : ""}</td>
-            <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${remarkHtml}</td>
-          </tr>`;
-      });
-
-      const computedGWA = totalUnitsEarned === 39 ? Math.round(totalWeighted / totalUnitsEarned) : null;
-      const gwaRemark = computedGWA !== null
-        ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
-        : "";
-
-      html += `
-              <tr>
-                <td colspan="4" style="border:1px solid #475569; text-align:center; font-style:italic; font-weight:700; padding:10px;">
-                  General Average
-                </td>
-                <td data-label="Total Units" style="border:1px solid #475569; text-align:center; font-weight:800;">39</td>
-                <td data-label="General Average" style="border:1px solid #475569; text-align:center; font-weight:800;">${computedGWA !== null ? computedGWA : ""}</td>
-                <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${gwaRemark}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top:20px;">
-          <div style="font-weight:800; font-size:13px; color:#111827; margin-bottom:6px; letter-spacing:0.3px;">
-            PERFORMANCE DESCRIPTORS
-          </div>
-          <div class="table-wrapper" style="border:1px solid #cbd5e1;">
-            <table>
-              <thead>
-                <tr>
-                  <th style="text-align:center; background:#f8fafc;">Grading Scale</th>
-                  <th style="text-align:center; background:#f8fafc;">Descriptors</th>
-                  <th style="text-align:center; background:#f8fafc;">Remarks</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td style="text-align:center;">90-100</td><td style="text-align:center;">Advancing</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">80-89</td><td style="text-align:center;">Benchmarking</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">75-79</td><td style="text-align:center;">Connecting</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">65-74</td><td style="text-align:center;">Developing</td><td style="text-align:center;">Failed</td></tr>
-                <tr><td style="text-align:center;">0-64</td><td style="text-align:center;">Emerging</td><td style="text-align:center;">Failed</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>`;
-
-    } else {
-      // Grade 12 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT
-      const g12Template = [
-        { name: "Academic Elective 4", activeTerm: 1 },
-        { name: "Academic Elective 5", activeTerm: 1 },
-        { name: "Academic Elective 6", activeTerm: 1 },
-        { name: "Academic Elective 7", activeTerm: 1 },
-        { name: "Academic Elective 8", activeTerm: 2 },
-        { name: "Academic Elective 9", activeTerm: 2 },
-        { name: "Academic Elective 10", activeTerm: 2 },
-        { name: "Academic Elective 11", activeTerm: 2 },
-        { name: "Academic Elective 12", activeTerm: 3 },
-        { name: "Academic Elective 13", activeTerm: 3 },
-        { name: "Academic Elective 14", activeTerm: 3 },
-        { name: "Academic Elective 15", activeTerm: 3 }
-      ];
-
-      const gradesList = Array.isArray(data.grades) ? data.grades : [];
-      let totalWeighted = 0;
-      let totalUnitsEarned = 0;
-
-      const findGradeForElective = (slot, idx) => {
-        // Match by subject name first, then by position/term
-        const byName = gradesList.find(g =>
-          String(g.subjectName || "").toLowerCase().includes(slot.name.toLowerCase())
-        );
-        if (byName) return byName;
-        return gradesList[idx] || null;
-      };
-
-      html = `
-        <div style="text-align:center; font-weight:800; font-size:15px; color:#111827; margin-bottom:8px; letter-spacing:0.3px;">
-          LEARNING PROGRESS AND ACHIEVEMENT
-        </div>
-        <div class="table-wrapper" style="border:1.5px solid #334155;">
-          <table style="border-collapse:collapse;">
-            <thead>
-              <tr>
-                <th rowspan="2" style="width:38%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Learning Areas</th>
-                <th colspan="3" style="border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">TERM</th>
-                <th rowspan="2" style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Units</th>
-                <th rowspan="2" style="width:12%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Final<br>Grade</th>
-                <th rowspan="2" style="width:14%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Remarks</th>
-              </tr>
-              <tr>
-                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T1</th>
-                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T2</th>
-                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T3</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
-                  Elective Subjects
-                </td>
-              </tr>`;
-
-      g12Template.forEach((slot, idx) => {
-        const matched = findGradeForElective(slot, idx);
-        const displayName = (matched && matched.subjectName) ? matched.subjectName : slot.name;
-        const score = (matched && matched.finalRating !== null && matched.finalRating !== undefined && !isNaN(matched.finalRating))
-          ? Math.round(matched.finalRating)
-          : null;
-        const units = 3;
-
-        if (score !== null) {
-          totalWeighted += score * units;
-          totalUnitsEarned += units;
-        }
-
-        const remarkText = score !== null ? (score >= 75 ? "Passed" : "Failed") : "";
-        const remarkHtml = remarkText === "Passed"
-          ? `<span class="badge badge-passed">Passed</span>`
-          : remarkText === "Failed"
-            ? `<span class="badge badge-failed">Failed</span>`
-            : "";
-
-        const inactiveBg = "background-color:#9ca3af;";
-        const activeBg = "background-color:#d1d5db; font-weight:600;";
-
-        const t1Cell = slot.activeTerm === 1
-          ? `<td data-label="T1" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
-          : `<td data-label="T1" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-        const t2Cell = slot.activeTerm === 2
-          ? `<td data-label="T2" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
-          : `<td data-label="T2" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-        const t3Cell = slot.activeTerm === 3
-          ? `<td data-label="T3" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
-          : `<td data-label="T3" style="border:1px solid #475569; ${inactiveBg}"></td>`;
-
-        html += `
-          <tr>
-            <td data-label="Learning Area" style="border:1px solid #475569; padding:8px 12px;">${displayName}</td>
-            ${t1Cell}
-            ${t2Cell}
-            ${t3Cell}
-            <td data-label="Units" style="border:1px solid #475569; text-align:center;">${units}</td>
-            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700; background:#d1d5db;">${score !== null ? score : ""}</td>
-            <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#d1d5db;">${remarkHtml}</td>
-          </tr>`;
-      });
-
-      const computedGWA = totalUnitsEarned === 36 ? Math.round(totalWeighted / totalUnitsEarned) : null;
-      const gwaRemark = computedGWA !== null
-        ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
-        : "";
-
-      html += `
-              <tr>
-                <td colspan="4" style="border:1px solid #475569; text-align:center; font-style:italic; font-weight:700; padding:10px;">
-                  General Average
-                </td>
-                <td data-label="Total Units" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">36</td>
-                <td data-label="General Average" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">${computedGWA !== null ? computedGWA : ""}</td>
-                <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#cbd5e1;">${gwaRemark}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="margin-top:20px;">
-          <div style="font-weight:800; font-size:13px; color:#111827; margin-bottom:6px; letter-spacing:0.3px;">
-            PERFORMANCE DESCRIPTORS
-          </div>
-          <div class="table-wrapper" style="border:1px solid #cbd5e1;">
-            <table>
-              <thead>
-                <tr>
-                  <th style="text-align:center; background:#f8fafc;">Grading Scale</th>
-                  <th style="text-align:center; background:#f8fafc;">Descriptors</th>
-                  <th style="text-align:center; background:#f8fafc;">Remarks</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td style="text-align:center;">90-100</td><td style="text-align:center;">Advancing</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">80-89</td><td style="text-align:center;">Benchmarking</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">75-79</td><td style="text-align:center;">Connecting</td><td style="text-align:center;">Passed</td></tr>
-                <tr><td style="text-align:center;">65-74</td><td style="text-align:center;">Developing</td><td style="text-align:center;">Failed</td></tr>
-                <tr><td style="text-align:center;">0-64</td><td style="text-align:center;">Emerging</td><td style="text-align:center;">Failed</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>`;
+  async function syncAttendanceSummary() {
+    if (!currentWorkbook) {
+      showStatus("Please upload an SF9 Excel file first.", "error");
+      return;
     }
 
-    container.innerHTML = html;
+    const actualSheetName = findSheetByName("ATTENDANCE RECORD SUMMARY");
+    if (!actualSheetName) {
+      showStatus("Sheet 'ATTENDANCE RECORD SUMMARY' not found in the uploaded Excel file.", "error");
+      return;
+    }
 
-    // Render Attendance Summary
-    const attContainer = document.getElementById("attendance-container");
-    if (attContainer) {
-      if (data.attendance && data.attendance.length > 0) {
-        let attHtml = `<div class="table-wrapper"><table><thead><tr>`;
-        attHtml += `<th>Month</th><th>No. of School Days</th><th>No. of Days Present</th><th>No. of Days Absent</th>`;
-        attHtml += `</tr></thead><tbody>`;
-        data.attendance.forEach(row => {
-          attHtml += `<tr>
-            <td data-label="Month"><strong>${row.month}</strong></td>
-            <td data-label="School Days">${row.schoolDays ?? '-'}</td>
-            <td data-label="Present">${row.present ?? '-'}</td>
-            <td data-label="Absent">${row.absent ?? '-'}</td>
-          </tr>`;
-        });
-        attHtml += `</tbody></table></div>`;
-        attContainer.innerHTML = attHtml;
+    const isG12 = currentAdviser && parseInt(currentAdviser.gradeLevel, 10) === 12;
+    const btn = document.getElementById(isG12 ? "btn-sync-g12-att" : "btn-sync-att");
+    const origText = btn ? btn.innerText : "📅 Attendance Record Summary";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = "⏳ Syncing Attendance...";
+    }
+    showStatus(`Reading '${actualSheetName}'...`, "info");
+
+    try {
+      const sheet = currentWorkbook.Sheets[actualSheetName];
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      const nonEmptyRows = matrix.filter(r => r.some(cell => String(cell).trim() !== ""));
+
+      const section = document.getElementById("section-name").value.trim() || "Grade 11";
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_attendance",
+          section: section,
+          gradeLevel: currentAdviser ? (currentAdviser.gradeLevel || 11) : 11,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          rows: nonEmptyRows
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        showStatus(`Attendance Record Summary synced! (${nonEmptyRows.length} rows recorded to Google Sheets.)`, "success");
       } else {
-        attContainer.innerHTML = `<div style="padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; color:#64748b;">
-          No attendance record synced yet. Once your adviser clicks <strong>Attendance Record Summary</strong> in the Adviser Portal, your monthly attendance will appear here.
-        </div>`;
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showStatus("Error syncing attendance: " + err.message, "error");
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = origText;
       }
     }
   }
 
   function logout() {
-    currentCredentials = { username: "", password: "" };
-    currentStudentData = null;
+    currentAdviser = null;
+    currentWorkbook = null;
+    extractedStudents = [];
     document.getElementById("dashboard-section").classList.add("hidden");
     document.getElementById("login-section").classList.remove("hidden");
-    document.getElementById("username").value = "";
-    document.getElementById("password").value = "";
-    document.getElementById("error-msg").innerText = "";
+    document.getElementById("adv-password").value = "";
+    document.getElementById("login-error").innerText = "";
+    document.getElementById("status-banner").classList.add("hidden");
+    document.getElementById("stats-section").classList.add("hidden");
+    document.getElementById("term-sync-panel").classList.add("hidden");
+    document.getElementById("preview-section").classList.add("hidden");
+    document.getElementById("sf9-file").value = "";
+  }
+
+  function getCellVal(sheet, ref) {
+    const cell = sheet[ref];
+    if (!cell || cell.v === undefined || cell.v === null) return "";
+    return String(cell.v).trim();
+  }
+
+  function findSheetByName(targetName) {
+    if (!currentWorkbook || !currentWorkbook.SheetNames) return null;
+    const norm = s => String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
+    const targetNorm = norm(targetName);
+    return currentWorkbook.SheetNames.find(n => norm(n) === targetNorm) ||
+           currentWorkbook.SheetNames.find(n => norm(n).includes(targetNorm)) ||
+           null;
+  }
+
+  function toProperCase(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/\b[a-z]/g, ch => ch.toUpperCase())
+      .trim();
+  }
+
+  function extractFirstName(fullName) {
+    const raw = String(fullName || "").trim();
+    if (!raw) return "";
+    // Format: "LASTNAME, FIRSTNAME MIDDLE"
+    if (raw.includes(",")) {
+      const afterComma = raw.split(",")[1].trim();
+      const firstPart = afterComma.replace(/\s+[A-Z]\.?$/i, "").trim();
+      return toProperCase(firstPart);
+    }
+    // Format: "FIRSTNAME LASTNAME"
+    return toProperCase(raw.split(/\s+/)[0]);
+  }
+
+  function handleFileSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    showStatus(`Reading "${file.name}"...`, "info");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        currentWorkbook = XLSX.read(data, { type: "array" });
+
+        const inputSheetName = findSheetByName("INPUT DATA");
+        if (!inputSheetName) {
+          showStatus(`Could not find "INPUT DATA" sheet in "${file.name}". Found sheets: ${currentWorkbook.SheetNames.join(", ")}`, "error");
+          return;
+        }
+
+        const sheet = currentWorkbook.Sheets[inputSheetName];
+        const section = document.getElementById("section-name").value.trim() || "Section";
+        extractedStudents = [];
+        let maleCount = 0;
+        let femaleCount = 0;
+
+        // Male: L11:L60 (Name), M11:M60 (LRN)
+        for (let r = 11; r <= 60; r++) {
+          const name = getCellVal(sheet, `L${r}`);
+          const lrn = getCellVal(sheet, `M${r}`);
+          if (name && lrn) {
+            maleCount++;
+            extractedStudents.push({
+              studentId: lrn,
+              fullName: name,
+              username: extractFirstName(name),
+              password: lrn,
+              sex: "Male",
+              section: section
+            });
+          }
+        }
+
+        // Female: Q11:Q60 (Name), R11:R60 (LRN)
+        for (let r = 11; r <= 60; r++) {
+          const name = getCellVal(sheet, `Q${r}`);
+          const lrn = getCellVal(sheet, `R${r}`);
+          if (name && lrn) {
+            femaleCount++;
+            extractedStudents.push({
+              studentId: lrn,
+              fullName: name,
+              username: extractFirstName(name),
+              password: lrn,
+              sex: "Female",
+              section: section
+            });
+          }
+        }
+
+        document.getElementById("stat-total").innerText = extractedStudents.length;
+        document.getElementById("stat-male").innerText = maleCount;
+        document.getElementById("stat-female").innerText = femaleCount;
+
+        document.getElementById("stats-section").classList.remove("hidden");
+        document.getElementById("term-sync-panel").classList.remove("hidden");
+        document.getElementById("preview-section").classList.remove("hidden");
+
+        renderPreview();
+        showStatus(`Loaded "${file.name}"! Extracted ${extractedStudents.length} learners (${maleCount} Male, ${femaleCount} Female) from "${inputSheetName}".`, "success");
+      } catch (err) {
+        console.error(err);
+        showStatus("Error reading Excel file: " + err.message, "error");
+      }
+    };
+    reader.onerror = function() {
+      showStatus("Failed to read the selected file.", "error");
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function renderPreview() {
+    const tbody = document.getElementById("preview-tbody");
+    tbody.innerHTML = "";
+
+    extractedStudents.forEach((st, idx) => {
+      const badgeClass = st.sex === "Female" ? "badge-female" : "badge-male";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><code>${st.studentId}</code></td>
+        <td><strong>${st.fullName}</strong></td>
+        <td><span class="badge ${badgeClass}">${st.sex}</span></td>
+        <td>${st.section}</td>
+        <td>User: <code>${st.username}</code> | Pass: <code>${st.password}</code></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function syncToGoogleSheets() {
+    if (!extractedStudents.length) {
+      showStatus("No learners to sync. Please upload an SF9 Excel file first.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("sync-btn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Syncing...";
+    showStatus("Syncing learners roster to Google Sheets...", "info");
+
+    try {
+      const gradeLevel = parseInt(document.getElementById("upload-grade-level").value, 10) || 11;
+      const section = document.getElementById("section-name").value.trim() || "Section";
+
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_learners",
+          section: section,
+          gradeLevel: gradeLevel,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          students: extractedStudents
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        showStatus(`Successfully synced ${data.count} learners to Google Sheet tab "${data.sheetName}"!`, "success");
+      } else {
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showStatus("Error syncing learners: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "☁️ Sync Learners Roster";
+    }
+  }
+
+  async function viewSyncedGrades(term) {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("synced-grades-status");
+    const tableWrap = document.getElementById("synced-grades-table-wrap");
+    const thead = document.getElementById("synced-grades-thead");
+    const tbody = document.getElementById("synced-grades-tbody");
+
+    const label = String(term).toUpperCase() === "FINAL" ? "Summary" : `Term ${term}`;
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = `Loading synced grades for ${label}...`;
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_grades",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11,
+          term: term
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || `No grades available for ${label} to update.`;
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load synced grades.";
+        return;
+      }
+
+      thead.innerHTML = "<tr>" + data.headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+      tbody.innerHTML = data.rows.map(r =>
+        "<tr>" + r.map((cell, idx) => idx === 0 ? `<td><strong>${cell || "-"}</strong></td>` : `<td>${cell === "" ? "-" : cell}</td>`).join("") + "</tr>"
+      ).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Showing ${data.rows.length} learner rows from "${data.sheetName}".`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading synced grades: " + err.message;
+    }
+  }
+
+  async function viewSyncedAttendance() {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("synced-grades-status");
+    const tableWrap = document.getElementById("synced-grades-table-wrap");
+    const thead = document.getElementById("synced-grades-thead");
+    const tbody = document.getElementById("synced-grades-tbody");
+
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = "Loading synced Attendance Record Summary...";
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_attendance",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "No attendance data available to display.";
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load attendance record.";
+        return;
+      }
+
+      const rows = data.rows || [];
+      const maxCols = rows.reduce((max, r) => Math.max(max, r.length), 0);
+      const headerRow = rows[0] || [];
+      let headHtml = "<tr>";
+      for (let c = 0; c < maxCols; c++) {
+        headHtml += `<th>${headerRow[c] !== undefined && String(headerRow[c]).trim() !== "" ? headerRow[c] : ""}</th>`;
+      }
+      headHtml += "</tr>";
+      thead.innerHTML = headHtml;
+
+      tbody.innerHTML = rows.slice(1).map(r => {
+        let rowHtml = "<tr>";
+        for (let c = 0; c < maxCols; c++) {
+          const val = r[c] !== undefined ? String(r[c]) : "";
+          rowHtml += c === 0 ? `<td><strong>${val || "-"}</strong></td>` : `<td>${val === "" ? "-" : val}</td>`;
+        }
+        rowHtml += "</tr>";
+        return rowHtml;
+      }).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Showing ${rows.length} attendance rows from "${data.sheetName}".`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading attendance: " + err.message;
+    }
+  }
+
+  let loadedSectionLearners = [];
+
+  async function loadSectionLearners() {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("credentials-status");
+    const tableWrap = document.getElementById("credentials-table-wrap");
+    const tbody = document.getElementById("credentials-tbody");
+
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = "Loading learner usernames and passwords...";
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_learners",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        loadedSectionLearners = [];
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "No learners found for this section.";
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load learner logins.";
+        return;
+      }
+
+      loadedSectionLearners = data.learners || [];
+      tbody.innerHTML = loadedSectionLearners.map((st, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><code>${st.studentId}</code></td>
+          <td><strong>${st.fullName}</strong></td>
+          <td><input type="text" id="edit-user-${idx}" value="${st.username.replace(/"/g, '&quot;')}" style="padding:6px 8px; font-size:13px; min-width:130px;"></td>
+          <td><input type="text" id="edit-pass-${idx}" value="${st.password.replace(/"/g, '&quot;')}" style="padding:6px 8px; font-size:13px; min-width:130px;"></td>
+          <td>
+            <button type="button" id="save-cred-btn-${idx}" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="saveLearnerCredentials(${idx})">
+              Save
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Loaded ${loadedSectionLearners.length} learners. Edit any username/password and click Save.`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading learner logins: " + err.message;
+    }
+  }
+
+  async function saveLearnerCredentials(idx) {
+    if (!currentAdviser || !loadedSectionLearners[idx]) return;
+    const learner = loadedSectionLearners[idx];
+    const newUsername = document.getElementById(`edit-user-${idx}`).value.trim();
+    const newPassword = document.getElementById(`edit-pass-${idx}`).value.trim();
+    const btn = document.getElementById(`save-cred-btn-${idx}`);
+    const statusEl = document.getElementById("credentials-status");
+
+    if (!newUsername || !newPassword) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Username and password cannot be empty.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "update_learner_credentials",
+          studentId: learner.studentId,
+          username: newUsername,
+          password: newPassword,
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11,
+          sheetName: currentAdviser.sheetName || ""
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        loadedSectionLearners[idx].username = newUsername;
+        loadedSectionLearners[idx].password = newPassword;
+        statusEl.className = "status-banner status-success";
+        statusEl.innerText = `Updated login for ${learner.fullName} (User: ${newUsername}).`;
+      } else {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Failed to update credentials.";
+      }
+      statusEl.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error saving credentials: " + err.message;
+      statusEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save";
+    }
+  }
+
+  function downloadCredentialsExcel() {
+    const sourceList = loadedSectionLearners.length > 0 ? loadedSectionLearners : extractedStudents;
+    const statusEl = document.getElementById("credentials-status");
+
+    if (!sourceList || sourceList.length === 0) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "No learners available to download. Click 'Load Student Logins' or upload an SF9 file first.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+
+    const gradeLevel = parseInt(document.getElementById("upload-grade-level").value, 10) || 11;
+    const section = (currentAdviser && currentAdviser.section) ? currentAdviser.section : "Section";
+
+    const rows = sourceList.map((st, idx) => ({
+      "#": idx + 1,
+      "LRN / Student ID": st.studentId,
+      "Full Name": st.fullName,
+      "Sex": st.sex || "",
+      "Username": st.username,
+      "Password": st.password,
+      "Grade Level": st.gradeLevel || gradeLevel,
+      "Section": st.section || section
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Student Logins");
+
+    const safeSec = String(section).replace(/[\\/?*[\]:]/g, "-").trim();
+    XLSX.writeFile(wb, `G${gradeLevel}_${safeSec}_Student_Logins.xlsx`);
+
+    statusEl.className = "status-banner status-success";
+    statusEl.innerText = `Downloaded Excel file: G${gradeLevel}_${safeSec}_Student_Logins.xlsx`;
+    statusEl.classList.remove("hidden");
   }
 </script>
 </body>

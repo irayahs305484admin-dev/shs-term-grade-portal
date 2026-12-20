@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=1100">
   <title>Iraya High School - Adviser SF9 Sync Portal</title>
   <!-- SheetJS for parsing Excel SF9 files in the browser -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -191,10 +191,10 @@
       .school-info p { font-size: 11px; }
       .stats-grid { grid-template-columns: 1fr; }
       .upload-box { padding: 18px 12px; }
-      .btn { font-size: 12px; padding: 9px 12px; }
-      table { font-size: 12px; }
-      th, td { padding: 8px; }
-    }
+    /* Keep exact desktop/laptop appearance across all devices */
+    body { min-width: 1050px; }
+    .container { width: 1050px; }
+    img, table { max-width: 100%; }
   </style>
 </head>
 <body>

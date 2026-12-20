@@ -199,38 +199,29 @@
     }
 
     /* Mobile Responsive Layout */
-    .container { width: 100%; }
+    .container { width: 100%; max-width: 950px; }
 
     @media screen and (max-width: 768px) {
-      body { padding: 12px 8px; }
-      .content-body { padding: 16px; }
-      .school-header { padding: 16px; }
+      body { padding: 12px 10px; min-width: 0 !important; }
+      .container { width: 100% !important; max-width: 100% !important; }
+      .content-body { padding: 20px 16px; }
+      .school-header { padding: 18px 16px; flex-direction: column; align-items: flex-start; gap: 10px; }
+      .brand-left { gap: 12px; }
+      .school-logo { width: 48px; height: 48px; font-size: 18px; }
       .school-info h1 { font-size: 18px; }
+      .school-info p { font-size: 12px; }
+      .portal-badge { align-self: flex-start; }
     }
 
     @media screen and (max-width: 640px) {
-      body { padding: 10px 5px; }
-      .content-body { padding: 15px 12px; }
-      .school-header { padding: 16px; gap: 12px; }
-      .school-logo { width: 44px; height: 44px; font-size: 16px; }
-      .school-info h1 { font-size: 16px; }
-      .school-info p { font-size: 11px; }
+      body { padding: 10px 8px; }
+      .content-body { padding: 18px 14px; }
+      .login-card { max-width: 100%; margin: 6px auto; }
       .profile-bar { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px; }
       .action-toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
-      .action-toolbar .btn { padding: 8px 4px; font-size: 11px; white-space: nowrap; }
-      .table-wrapper { border: none; }
-      table, thead, tbody, th, td, tr { display: block; width: 100%; }
-      thead { display: none; }
-    }
-
-    /* Keep exact desktop/laptop appearance and auto-scale to fit screen */
-    body {
-      min-width: 980px;
-      padding: 20px 10px;
-    }
-    .container {
-      width: 950px;
-      margin: 0 auto;
+      .action-toolbar .btn { padding: 8px 4px; font-size: 12px; white-space: nowrap; }
+      .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .table-wrapper table { min-width: 640px; }
     }
 
     /* Print Layout */
@@ -261,27 +252,12 @@
     }
   </style>
   <script>
-    // Dynamically scale the desktop layout to fit any mobile or tablet screen width
+    // Keep native responsive viewport so mobile matches the clean phone card layout
     (function () {
-      const DESIGN_WIDTH = 990;
-      function adjustViewport() {
-        let meta = document.querySelector('meta[name="viewport"]');
-        if (!meta) {
-          meta = document.createElement('meta');
-          meta.name = 'viewport';
-          document.head.appendChild(meta);
-        }
-        const screenW = window.screen ? Math.min(window.screen.width, window.innerWidth || window.screen.width) : window.innerWidth;
-        if (screenW < DESIGN_WIDTH) {
-          const scale = (screenW / DESIGN_WIDTH).toFixed(4);
-          meta.setAttribute('content', `width=${DESIGN_WIDTH}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=3.0, user-scalable=yes`);
-        } else {
-          meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
-        }
+      let meta = document.querySelector('meta[name="viewport"]');
+      if (meta) {
+        meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
       }
-      adjustViewport();
-      window.addEventListener('orientationchange', adjustViewport);
-      window.addEventListener('resize', adjustViewport);
     })();
   </script>
 </head>

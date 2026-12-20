@@ -338,6 +338,9 @@
           <button id="btn-sync-g12-summary" class="btn btn-primary" onclick="syncTermSummary('SUMMARY', 'FINAL', 'K', 'V')">
             📊 Summary (K12:V116)
           </button>
+          <button id="btn-sync-g12-att" class="btn btn-success" onclick="syncAttendanceSummary()">
+            📅 Attendance Record Summary
+          </button>
         </div>
       </div>
 
@@ -606,8 +609,8 @@
       g12Btns.classList.remove("hidden");
       document.querySelectorAll(".g11-view-btn").forEach(el => el.classList.add("hidden"));
       document.querySelectorAll(".g12-view-btn").forEach(el => el.classList.remove("hidden"));
-      heading.innerText = "Record & Sync Grade 12 Summary (K12:V116)";
-      desc.innerText = "Click Summary to extract K12:V116 from the SUMMARY sheet of your uploaded Grade 12 SF9 workbook.";
+      heading.innerText = "Record & Sync Grade 12 Summary (K12:V116) & Attendance";
+      desc.innerText = "Click Summary to extract K12:V116 from SUMMARY, and Attendance Record Summary to sync monthly attendance.";
     } else {
       g11Btns.classList.remove("hidden");
       g12Btns.classList.add("hidden");
@@ -727,13 +730,13 @@
     const actualSheetName = findSheetByName("ATTENDANCE RECORD SUMMARY");
     if (!actualSheetName) {
       showStatus("Sheet 'ATTENDANCE RECORD SUMMARY' not found in the uploaded Excel file.", "error");
-      return;
+    const isG12 = currentAdviser && parseInt(currentAdviser.gradeLevel, 10) === 12;
+    const btn = document.getElementById(isG12 ? "btn-sync-g12-att" : "btn-sync-att");
+    const origText = btn ? btn.innerText : "📅 Attendance Record Summary";
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = "⏳ Syncing Attendance...";
     }
-
-    const btn = document.getElementById("btn-sync-att");
-    const origText = btn.innerText;
-    btn.disabled = true;
-    btn.innerText = "⏳ Syncing Attendance...";
     showStatus(`Reading '${actualSheetName}'...`, "info");
 
     try {
@@ -764,8 +767,10 @@
       console.error(err);
       showStatus("Error syncing attendance: " + err.message, "error");
     } finally {
-      btn.disabled = false;
-      btn.innerText = origText;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = origText;
+      }
     }
   }
 

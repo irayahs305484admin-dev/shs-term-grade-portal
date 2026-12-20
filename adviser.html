@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=1100">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iraya High School - Adviser SF9 Sync Portal</title>
   <!-- SheetJS for parsing Excel SF9 files in the browser -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -161,41 +161,41 @@
     .hint-box {
       margin-top: 16px;
       background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 12px;
-      color: #475569;
+    /* Keep exact desktop/laptop appearance and auto-scale to fit screen */
+    body {
+      min-width: 1050px;
+      padding: 20px 10px;
     }
-
-    /* Responsive Auto-Scaling for Tablets & Mobile Devices */
-    .container { width: 100%; }
-    img, table { max-width: 100%; }
-
-    @media screen and (max-width: 768px) {
-      body { padding: 12px 8px; }
-      .content-body { padding: 16px; }
-      .school-header { padding: 16px; }
-      .school-info h1 { font-size: 17px; }
-      .top-bar { flex-direction: column; align-items: stretch; text-align: center; }
-      .top-bar > div:last-child { justify-content: center; flex-wrap: wrap; }
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .container {
+      width: 1050px;
+      margin: 0 auto;
     }
-
-    @media screen and (max-width: 520px) {
-      body { padding: 8px 4px; }
-      .content-body { padding: 12px; }
-      .school-header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; }
-      .school-logo { width: 42px; height: 42px; font-size: 16px; }
-      .school-info h1 { font-size: 15px; }
-      .school-info p { font-size: 11px; }
-      .stats-grid { grid-template-columns: 1fr; }
-      .upload-box { padding: 18px 12px; }
-    /* Keep exact desktop/laptop appearance across all devices */
-    body { min-width: 1050px; }
-    .container { width: 1050px; }
     img, table { max-width: 100%; }
   </style>
+  <script>
+    // Dynamically scale the desktop layout to fit any mobile or tablet screen width
+    (function () {
+      const DESIGN_WIDTH = 1090;
+      function adjustViewport() {
+        let meta = document.querySelector('meta[name="viewport"]');
+        if (!meta) {
+          meta = document.createElement('meta');
+          meta.name = 'viewport';
+          document.head.appendChild(meta);
+        }
+        const screenW = window.screen ? Math.min(window.screen.width, window.innerWidth || window.screen.width) : window.innerWidth;
+        if (screenW < DESIGN_WIDTH) {
+          const scale = (screenW / DESIGN_WIDTH).toFixed(4);
+          meta.setAttribute('content', `width=${DESIGN_WIDTH}, initial-scale=${scale}, minimum-scale=${scale}, maximum-scale=3.0, user-scalable=yes`);
+        } else {
+          meta.setAttribute('content', 'width=device-width, initial-scale=1.0');
+        }
+      }
+      adjustViewport();
+      window.addEventListener('orientationchange', adjustViewport);
+      window.addEventListener('resize', adjustViewport);
+    })();
+  </script>
 </head>
 <body>
 

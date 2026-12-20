@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iraya High School - Adviser SF9 Sync Portal</title>
+  <!-- SheetJS for parsing Excel SF9 files in the browser -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent-teal: #0d9488;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --shadow-md: 0 10px 25px -5px rgba(37, 99, 235, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
+    body { background-color: #f8fafc; color: var(--text-main); padding: 20px 10px; }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .school-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 4px solid #2563eb;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-left { display: flex; align-items: center; gap: 16px; }
+    .school-logo {
+      width: 52px; height: 52px;
+      background: #ffffff; color: var(--primary-dark);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800;
+      flex-shrink: 0;
+    }
+    .school-info h1 { font-size: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+    .school-info p { font-size: 12px; color: #dbeafe; }
+
+    .portal-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .content-body { padding: 24px; }
+
+    /* Login Card */
+    .login-card { max-width: 420px; margin: 20px auto; }
+    .login-title { font-size: 19px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 6px; }
+    .login-sub { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%; padding: 12px 14px;
+      border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;
+    }
+    input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border: none; border-radius: 8px;
+      font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-success { background: #059669; color: #fff; }
+    .btn-success:hover { background: #047857; }
+    .btn-secondary { background: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .hidden { display: none !important; }
+    .error-msg { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; }
+
+    /* Dashboard */
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--primary-light); border: 1px solid #bfdbfe;
+      padding: 16px 20px; border-radius: 10px; margin-bottom: 20px;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .adviser-name { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+    .adviser-meta { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+    .upload-box {
+      border: 2px dashed #93c5fd;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 28px 20px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .upload-box h3 { color: var(--primary-dark); margin-bottom: 6px; font-size: 16px; }
+    .upload-box p { color: var(--text-muted); font-size: 13px; margin-bottom: 16px; }
+    .file-input-wrap { margin: 12px auto; max-width: 360px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .stat-value { font-size: 24px; font-weight: 800; color: var(--primary-dark); margin-top: 4px; }
+
+    .status-banner {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .status-info { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status-success { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+    .status-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+    }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+    th { background: #f1f5f9; padding: 10px 12px; font-weight: 700; color: #475569; border-bottom: 2px solid var(--border-color); }
+    td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); }
+    tr:nth-child(even) { background: #fbfcfd; }
+
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #fff; }
+    .badge-male { background: #2563eb; }
+    .badge-female { background: #db2777; }
+
+    .hint-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #475569;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="school-header">
+    <div class="brand-left">
+      <div class="school-logo">IHS</div>
+      <div class="school-info">
+        <h1>Iraya High School</h1>
+        <p>School ID: 305484 | Grade 11 SF9 Auto-Sync System (SY 2026-2027)</p>
+      </div>
+    </div>
+    <span class="portal-badge">Adviser Portal</span>
+  </div>
+
+  <div class="content-body">
+    <!-- Adviser Login Section -->
+    <div id="login-section" class="login-card">
+      <div class="login-title" id="auth-title">Adviser Account Login</div>
+      <div class="login-sub" id="auth-sub">Upload and sync Grade 11 &amp; 12 SF9 Excel files to Google Sheets</div>
+
+      <!-- Mode Switch Tabs -->
+      <div style="display:flex; gap:8px; margin-bottom:16px;">
+        <button type="button" id="tab-login" class="btn btn-primary" style="flex:1;" onclick="switchAuthMode('login')">Login</button>
+        <button type="button" id="tab-register" class="btn btn-secondary" style="flex:1;" onclick="switchAuthMode('register')">First-Time Register</button>
+      </div>
+
+      <!-- Registration Extra Fields -->
+      <div id="register-fields" class="hidden">
+        <div class="form-group">
+          <label for="reg-fullname">Adviser Full Name</label>
+          <input type="text" id="reg-fullname" placeholder="e.g., Juan Dela Cruz">
+        </div>
+        <div class="form-group">
+          <label for="reg-grade">Grade Level</label>
+          <select id="reg-grade" style="width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px;">
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="reg-section">Section Name (Locked to your account)</label>
+          <input type="text" id="reg-section" placeholder="e.g., STEM A or HUMSS B">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="adv-username">Adviser Username</label>
+        <input type="text" id="adv-username" placeholder="Enter username (sample)">
+      </div>
+      <div class="form-group">
+        <label for="adv-password">Password</label>
+        <input type="password" id="adv-password" placeholder="Enter password (1234)">
+      </div>
+      <button class="btn btn-primary btn-block" id="login-btn" onclick="submitAuth()">Login to Adviser Dashboard</button>
+      <div id="login-error" class="error-msg"></div>
+
+      <div class="hint-box">
+        <strong>Sample Adviser Account:</strong><br>
+        Username: <code>sample</code> &nbsp;|&nbsp; Password: <code>1234</code><br>
+        <em>New adviser? Switch to <strong>First-Time Register</strong> to create your account and lock your section sheet.</em>
+      </div>
+    </div>
+
+    <!-- Adviser Dashboard -->
+    <div id="dashboard-section" class="hidden">
+      <div class="top-bar">
+        <div>
+          <div id="adviser-name-display" class="adviser-name">Sample Grade 11 Adviser</div>
+          <div id="adviser-section-display" class="adviser-meta">Grade 11 - Sample Section</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <a href="index.html" target="_blank" class="btn btn-secondary">Open Student Portal ↗</a>
+          <button class="btn btn-danger" onclick="logout()">Logout</button>
+        </div>
+      </div>
+
+      <!-- Section Name & File Upload -->
+      <div class="upload-box">
+        <h3>Upload Grade 11 or Grade 12 SF9 Excel File (.xlsx)</h3>
+        <p>Reads <strong>INPUT DATA</strong> sheet: Male (<code>L11:L60</code> &amp; <code>M11:M60</code>) and Female (<code>Q11:Q60</code> &amp; <code>R11:R60</code>)</p>
+
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; max-width:520px; margin:0 auto 12px auto; text-align:left;">
+          <div class="form-group" style="flex:1; min-width:160px; margin-bottom:0;">
+            <label for="upload-grade-level">SF9 Grade Level</label>
+            <select id="upload-grade-level" onchange="switchGradeLevelUI(this.value)" style="width:100%; padding:12px 14px; border:1px solid #cbd5e1; border-radius:8px; font-size:14px; background:#fff;">
+              <option value="11">Grade 11 SF9</option>
+              <option value="12">Grade 12 SF9</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1.4; min-width:200px; margin-bottom:0;">
+            <label for="section-name">Locked Section Name</label>
+            <input type="text" id="section-name" value="Grade 11 - Sample Section" readonly style="background:#f1f5f9; color:#334155; cursor:not-allowed;">
+          </div>
+        </div>
+
+        <div class="file-input-wrap">
+          <input type="file" id="sf9-file" accept=".xlsx,.xls" onchange="handleFileSelected(event)">
+        </div>
+      </div>
+
+      <div id="status-banner" class="status-banner status-info hidden"></div>
+
+      <!-- Summary Stats -->
+      <div id="stats-section" class="stats-grid hidden">
+        <div class="stat-card">
+          <div class="stat-label">Total Learners Extracted</div>
+          <div class="stat-value" id="stat-total">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Male Learners (L11:M60)</div>
+          <div class="stat-value" id="stat-male">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Female Learners (Q11:R60)</div>
+          <div class="stat-value" id="stat-female">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ready to Sync</div>
+          <div style="margin-top:8px;">
+            <button id="sync-btn" class="btn btn-success btn-block" onclick="syncToGoogleSheets()">
+              ☁️ Sync Learners Roster
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Term Summary & Attendance Sync Buttons -->
+      <div id="term-sync-panel" class="hidden" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px; margin-bottom:20px;">
+        <h3 id="term-sync-heading" style="font-size:14px; font-weight:700; color:var(--primary-dark); margin-bottom:6px;">
+          Record &amp; Sync Subject Grades &amp; Attendance
+        </h3>
+        <p id="term-sync-desc" style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
+          Click each button below to extract and sync the corresponding sheet from your uploaded SF9 Excel workbook to Google Sheets.
+        </p>
+        <!-- Grade 11 Buttons -->
+        <div id="g11-sync-buttons" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <button id="btn-sync-t1" class="btn btn-primary" onclick="syncTermSummary('TERM 1 SUMMARY', 1, 'K', 'R')">
+            📊 Term 1 Summary
+          </button>
+          <button id="btn-sync-t2" class="btn btn-primary" onclick="syncTermSummary('TERM 2 SUMMARY', 2, 'K', 'R')">
+            📊 Term 2 Summary
+          </button>
+          <button id="btn-sync-t3" class="btn btn-primary" onclick="syncTermSummary('TERM 3 SUMMARY', 3, 'K', 'R')">
+            📊 Term 3 Summary
+          </button>
+          <button id="btn-sync-att" class="btn btn-success" onclick="syncAttendanceSummary()">
+            📅 Attendance Record Summary
+          </button>
+        </div>
+        <!-- Grade 12 Buttons -->
+        <div id="g12-sync-buttons" class="hidden" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px;">
+          <button id="btn-sync-g12-summary" class="btn btn-primary" onclick="syncTermSummary('SUMMARY', 'FINAL', 'K', 'V')">
+            📊 Summary (K12:V116)
+          </button>
+        </div>
+      </div>
+
+      <!-- Preview Table -->
+      <div id="preview-section" class="hidden">
+        <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 10px;">Extracted Learners Preview</h3>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>LRN / Student ID</th>
+                <th>Full Name</th>
+                <th>Sex</th>
+                <th>Section</th>
+                <th>Default Student Login</th>
+              </tr>
+            </thead>
+            <tbody id="preview-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Replace with your deployed Google Apps Script Web App URL
+  const API_URL = "https://script.google.com/macros/s/AKfycbxiLEJsJHIMMjSzDD3JHBmkAxJpxaRdiF3wAD6iAxBrtkjk11pxgYCUQcRQua4FyctK/exec";
+
+  let extractedStudents = [];
+  let extractedGrades = [];
+  let currentWorkbook = null;
+  let currentAdviser = null;
+  let authMode = "login";
+
+  function switchAuthMode(mode) {
+    authMode = mode;
+    const isReg = mode === "register";
+    document.getElementById("register-fields").classList.toggle("hidden", !isReg);
+    document.getElementById("auth-title").innerText = isReg ? "Adviser First-Time Registration" : "Adviser Account Login";
+    document.getElementById("login-btn").innerText = isReg ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
+    document.getElementById("tab-login").className = isReg ? "btn btn-secondary" : "btn btn-primary";
+    document.getElementById("tab-register").className = isReg ? "btn btn-primary" : "btn btn-secondary";
+    document.getElementById("login-error").innerText = "";
+  }
+
+  function submitAuth() {
+    if (authMode === "register") {
+      adviserRegister();
+    } else {
+      adviserLogin();
+    }
+  }
+
+  async function adviserRegister() {
+    const fullName = document.getElementById("reg-fullname").value.trim();
+    const gradeLevel = parseInt(document.getElementById("reg-grade").value, 10) || 11;
+    const section = document.getElementById("reg-section").value.trim();
+    const username = document.getElementById("adv-username").value.trim();
+    const password = document.getElementById("adv-password").value.trim();
+    const errorEl = document.getElementById("login-error");
+    errorEl.innerText = "";
+
+    if (!fullName || !section || !username || !password) {
+      errorEl.innerText = "Please fill out all registration fields.";
+      return;
+    }
+
+    const btn = document.getElementById("login-btn");
+    btn.disabled = true;
+    btn.innerText = "Registering...";
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "adviser_register",
+          fullName, gradeLevel, section, username, password
+        })
+      });
+      const data = await response.json();
+      if (data.status === "success") {
+        currentAdviser = data.adviser;
+        openDashboard();
+      } else {
+        errorEl.innerText = data.message || "Registration failed.";
+      }
+    } catch (err) {
+      errorEl.innerText = "Unable to connect to server. Please check your Apps Script Web App URL.";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Register & Create Section Sheet";
+    }
+  }
+
+  function showStatus(msg, type = "info") {
+    const banner = document.getElementById("status-banner");
+    banner.className = `status-banner status-${type}`;
+    banner.innerText = msg;
+    banner.classList.remove("hidden");
+  }
+
+  async function adviserLogin() {
+    const username = document.getElementById("adv-username").value.trim();
+    const password = document.getElementById("adv-password").value.trim();
+    const errorEl = document.getElementById("login-error");
+    errorEl.innerText = "";
+
+    if (!username || !password) {
+      errorEl.innerText = "Please enter both username and password.";
+      return;
+    }
+
+    // Fast client-side check for sample account if offline/testing, while still trying API
+    if (username.toLowerCase() === "sample" && password === "1234") {
+      currentAdviser = {
+        username: "sample",
+        fullName: "Sample Grade 11 Adviser",
+        gradeLevel: 11,
+        section: "Sample Section",
+        sheetName: "G11-Sample Section"
+      };
+      openDashboard();
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "adviser_login", username, password })
+      });
+      const data = await response.json();
+      if (data.status === "success") {
+        currentAdviser = data.adviser;
+        openDashboard();
+      } else {
+        errorEl.innerText = data.message || "Invalid credentials.";
+      }
+    } catch (err) {
+      errorEl.innerText = "Unable to connect to server. Use sample / 1234 for offline preview.";
+    }
+  }
+
+  function openDashboard() {
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("dashboard-section").classList.remove("hidden");
+    document.getElementById("adviser-name-display").innerText = currentAdviser.fullName;
+    const gl = parseInt(currentAdviser.gradeLevel, 10) || 11;
+    document.getElementById("adviser-section-display").innerText = `Grade ${gl} - ${currentAdviser.section} (Sheet: ${currentAdviser.sheetName || `G${gl}-${currentAdviser.section}`})`;
+    document.getElementById("section-name").value = currentAdviser.section;
+    document.getElementById("upload-grade-level").value = String(gl);
+
+    switchGradeLevelUI(gl);
+  }
+
+  function switchGradeLevelUI(gradeLevel) {
+    const gl = parseInt(gradeLevel, 10) || 11;
+    if (currentAdviser) {
+      currentAdviser.gradeLevel = gl;
+    }
+
+    const g11Btns = document.getElementById("g11-sync-buttons");
+    const g12Btns = document.getElementById("g12-sync-buttons");
+    const heading = document.getElementById("term-sync-heading");
+    const desc = document.getElementById("term-sync-desc");
+
+    if (gl === 12) {
+      g11Btns.classList.add("hidden");
+      g12Btns.classList.remove("hidden");
+      heading.innerText = "Record & Sync Grade 12 Summary (K12:V116)";
+      desc.innerText = "Click Summary to extract K12:V116 from the SUMMARY sheet of your uploaded Grade 12 SF9 workbook.";
+    } else {
+      g11Btns.classList.remove("hidden");
+      g12Btns.classList.add("hidden");
+      heading.innerText = "Record & Sync Grade 11 Subject Grades (K12:R116) & Attendance";
+      desc.innerText = "Click each button below to extract K12:R116 from TERM 1/2/3 SUMMARY and ATTENDANCE RECORD SUMMARY.";
+    }
+  }
+  async function syncTermSummary(sheetLabel, termNumber, startCol = "K", endCol = "R") {
+    if (!currentWorkbook) {
+      showStatus("Please upload an SF9 Excel file first.", "error");
+      return;
+    }
+
+    const actualSheetName = findSheetByName(sheetLabel);
+    if (!actualSheetName) {
+      showStatus(`Sheet '${sheetLabel}' not found in the uploaded Excel file.`, "error");
+      return;
+    }
+
+    const isG12Summary = String(termNumber).toUpperCase() === "FINAL";
+    const btn = document.getElementById(isG12Summary ? "btn-sync-g12-summary" : `btn-sync-t${termNumber}`);
+    const origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = `⏳ Syncing ${sheetLabel}...`;
+
+    const allCols = ["K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V"];
+    const startIdx = allCols.indexOf(startCol);
+    const endIdx = allCols.indexOf(endCol);
+    const cols = allCols.slice(startIdx, endIdx + 1);
+
+    showStatus(`Reading range ${startCol}12:${endCol}116 from '${actualSheetName}'...`, "info");
+
+    try {
+      const sheet = currentWorkbook.Sheets[actualSheetName];
+      const rows = [];
+
+      for (let r = 12; r <= 116; r++) {
+        const rowData = cols.map(c => getCellVal(sheet, `${c}${r}`));
+        const hasData = rowData.some(v => v !== "");
+        if (hasData) {
+          rows.push({ row: r, values: rowData });
+        }
+      }
+
+      const section = document.getElementById("section-name").value.trim() || "Grade 11";
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_term_summary",
+          term: termNumber,
+          termLabel: sheetLabel,
+          rangeLabel: `${startCol}12:${endCol}116`,
+          columns: cols,
+          section: section,
+          gradeLevel: currentAdviser ? (currentAdviser.gradeLevel || 11) : 11,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          rows: rows
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        showStatus(`${sheetLabel} synced! (${rows.length} rows from ${startCol}12:${endCol}116 recorded to Google Sheets.)`, "success");
+      } else {
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showStatus("Error syncing " + sheetLabel + ": " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = origText;
+    }
+  }
+
+  async function syncAttendanceSummary() {
+    if (!currentWorkbook) {
+      showStatus("Please upload an SF9 Excel file first.", "error");
+      return;
+    }
+
+    const actualSheetName = findSheetByName("ATTENDANCE RECORD SUMMARY");
+    if (!actualSheetName) {
+      showStatus("Sheet 'ATTENDANCE RECORD SUMMARY' not found in the uploaded Excel file.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("btn-sync-att");
+    const origText = btn.innerText;
+    btn.disabled = true;
+    btn.innerText = "⏳ Syncing Attendance...";
+    showStatus(`Reading '${actualSheetName}'...`, "info");
+
+    try {
+      const sheet = currentWorkbook.Sheets[actualSheetName];
+      const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+      const nonEmptyRows = matrix.filter(r => r.some(cell => String(cell).trim() !== ""));
+
+      const section = document.getElementById("section-name").value.trim() || "Grade 11";
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_attendance",
+          section: section,
+          gradeLevel: currentAdviser ? (currentAdviser.gradeLevel || 11) : 11,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          rows: nonEmptyRows
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        showStatus(`Attendance Record Summary synced! (${nonEmptyRows.length} rows recorded to Google Sheets.)`, "success");
+      } else {
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showStatus("Error syncing attendance: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = origText;
+    }
+  }
+</script>
+</body>
+</html>

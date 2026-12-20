@@ -187,7 +187,6 @@
     <!-- Adviser Login Section -->
     <div id="login-section" class="login-card">
       <div class="login-title" id="auth-title">Adviser Account Login</div>
-      <div class="login-sub" id="auth-sub">Upload and sync Grade 11 &amp; 12 SF9 Excel files to Google Sheets</div>
 
       <!-- Mode Switch Tabs -->
       <div style="display:flex; gap:8px; margin-bottom:16px;">
@@ -216,20 +215,14 @@
 
       <div class="form-group">
         <label for="adv-username">Adviser Username</label>
-        <input type="text" id="adv-username" placeholder="Enter username (sample)">
+        <input type="text" id="adv-username" placeholder="Enter username (sample)" onkeydown="if(event.key==='Enter') submitAuth()">
       </div>
       <div class="form-group">
         <label for="adv-password">Password</label>
-        <input type="password" id="adv-password" placeholder="Enter password (1234)">
+        <input type="password" id="adv-password" placeholder="Enter password (1234)" onkeydown="if(event.key==='Enter') submitAuth()">
       </div>
       <button class="btn btn-primary btn-block" id="login-btn" onclick="submitAuth()">Login to Adviser Dashboard</button>
       <div id="login-error" class="error-msg"></div>
-
-      <div class="hint-box">
-        <strong>Sample Adviser Account:</strong><br>
-        Username: <code>sample</code> &nbsp;|&nbsp; Password: <code>1234</code><br>
-        <em>New adviser? Switch to <strong>First-Time Register</strong> to create your account and lock your section sheet.</em>
-      </div>
     </div>
 
     <!-- Adviser Dashboard -->
@@ -368,14 +361,15 @@
       <div id="synced-grades-panel" style="margin-top:24px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <div>
-            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Synced Learner Grades Viewer</h3>
-            <p style="font-size:12px; color:var(--text-muted);">View recorded grades per term directly from Google Sheets.</p>
+            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Synced Learner Grades &amp; Attendance Viewer</h3>
+            <p style="font-size:12px; color:var(--text-muted);">View recorded grades per term and attendance directly from Google Sheets.</p>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('1')">View Term 1</button>
             <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('2')">View Term 2</button>
             <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('3')">View Term 3</button>
             <button type="button" class="btn btn-secondary g12-view-btn hidden" onclick="viewSyncedGrades('FINAL')">View Summary</button>
+            <button type="button" class="btn btn-success" onclick="viewSyncedAttendance()">📅 View Attendance</button>
           </div>
         </div>
         <div id="synced-grades-status" class="status-banner status-info hidden"></div>
@@ -383,6 +377,36 @@
           <table id="synced-grades-table">
             <thead id="synced-grades-thead"></thead>
             <tbody id="synced-grades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Manage & Export Student Credentials -->
+      <div id="credentials-panel" style="margin-top:24px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Manage &amp; Download Student Logins</h3>
+            <p style="font-size:12px; color:var(--text-muted);">Edit learner usernames/passwords in Google Sheets or download the login list as an Excel file.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="loadSectionLearners()">🔄 Load Student Logins</button>
+            <button type="button" class="btn btn-success" onclick="downloadCredentialsExcel()">📥 Download Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div id="credentials-status" class="status-banner status-info hidden"></div>
+        <div id="credentials-table-wrap" class="table-wrapper hidden">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>LRN / Student ID</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Password</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="credentials-tbody"></tbody>
           </table>
         </div>
       </div>
@@ -408,9 +432,6 @@
     document.getElementById("tab-login").className = isReg ? "btn btn-secondary" : "btn btn-primary";
     document.getElementById("tab-register").className = isReg ? "btn btn-primary" : "btn btn-secondary";
     document.getElementById("auth-title").innerText = isReg ? "First-Time Adviser Registration" : "Adviser Account Login";
-    document.getElementById("auth-sub").innerText = isReg
-      ? "Register your account and lock your Grade 11 or 12 section sheet"
-      : "Upload and sync Grade 11 & 12 SF9 Excel files to Google Sheets";
     document.getElementById("login-btn").innerText = isReg ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
     document.getElementById("login-error").innerText = "";
   }
@@ -543,12 +564,17 @@
     const username = document.getElementById("adv-username").value.trim();
     const password = document.getElementById("adv-password").value.trim();
     const errorEl = document.getElementById("login-error");
+    const loginBtn = document.getElementById("login-btn");
     errorEl.innerText = "";
 
     if (!username || !password) {
       errorEl.innerText = "Please enter both username and password.";
       return;
     }
+
+    // Show signing-in indicator
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Signing in...";
 
     // Fast client-side check for sample account if offline/testing, while still trying API
     if (username.toLowerCase() === "sample" && password === "1234") {
@@ -559,6 +585,8 @@
         section: "Sample Section",
         sheetName: "G11-Sample Section"
       };
+      loginBtn.disabled = false;
+      loginBtn.innerText = "Login to Adviser Dashboard";
       openDashboard();
       return;
     }
@@ -574,10 +602,13 @@
         currentAdviser = data.adviser;
         openDashboard();
       } else {
-        errorEl.innerText = data.message || "Invalid credentials.";
+        errorEl.innerText = "Incorrect Username or Password, try again";
       }
     } catch (err) {
       errorEl.innerText = "Unable to connect to server. Use sample / 1234 for offline preview.";
+    } finally {
+      loginBtn.disabled = false;
+      loginBtn.innerText = authMode === "register" ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
     }
   }
 
@@ -1017,6 +1048,225 @@
       statusEl.className = "status-banner status-error";
       statusEl.innerText = "Error loading synced grades: " + err.message;
     }
+  }
+
+  async function viewSyncedAttendance() {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("synced-grades-status");
+    const tableWrap = document.getElementById("synced-grades-table-wrap");
+    const thead = document.getElementById("synced-grades-thead");
+    const tbody = document.getElementById("synced-grades-tbody");
+
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = "Loading synced Attendance Record Summary...";
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_attendance",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "No attendance data available to display.";
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load attendance record.";
+        return;
+      }
+
+      const rows = data.rows || [];
+      const maxCols = rows.reduce((max, r) => Math.max(max, r.length), 0);
+      const headerRow = rows[0] || [];
+      let headHtml = "<tr>";
+      for (let c = 0; c < maxCols; c++) {
+        headHtml += `<th>${headerRow[c] !== undefined && String(headerRow[c]).trim() !== "" ? headerRow[c] : ""}</th>`;
+      }
+      headHtml += "</tr>";
+      thead.innerHTML = headHtml;
+
+      tbody.innerHTML = rows.slice(1).map(r => {
+        let rowHtml = "<tr>";
+        for (let c = 0; c < maxCols; c++) {
+          const val = r[c] !== undefined ? String(r[c]) : "";
+          rowHtml += c === 0 ? `<td><strong>${val || "-"}</strong></td>` : `<td>${val === "" ? "-" : val}</td>`;
+        }
+        rowHtml += "</tr>";
+        return rowHtml;
+      }).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Showing ${rows.length} attendance rows from "${data.sheetName}".`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading attendance: " + err.message;
+    }
+  }
+
+  let loadedSectionLearners = [];
+
+  async function loadSectionLearners() {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("credentials-status");
+    const tableWrap = document.getElementById("credentials-table-wrap");
+    const tbody = document.getElementById("credentials-tbody");
+
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = "Loading learner usernames and passwords...";
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_learners",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        loadedSectionLearners = [];
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "No learners found for this section.";
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load learner logins.";
+        return;
+      }
+
+      loadedSectionLearners = data.learners || [];
+      tbody.innerHTML = loadedSectionLearners.map((st, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><code>${st.studentId}</code></td>
+          <td><strong>${st.fullName}</strong></td>
+          <td><input type="text" id="edit-user-${idx}" value="${st.username.replace(/"/g, '&quot;')}" style="padding:6px 8px; font-size:13px; min-width:130px;"></td>
+          <td><input type="text" id="edit-pass-${idx}" value="${st.password.replace(/"/g, '&quot;')}" style="padding:6px 8px; font-size:13px; min-width:130px;"></td>
+          <td>
+            <button type="button" id="save-cred-btn-${idx}" class="btn btn-primary" style="padding:6px 12px; font-size:12px;" onclick="saveLearnerCredentials(${idx})">
+              Save
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Loaded ${loadedSectionLearners.length} learners. Edit any username/password and click Save.`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading learner logins: " + err.message;
+    }
+  }
+
+  async function saveLearnerCredentials(idx) {
+    if (!currentAdviser || !loadedSectionLearners[idx]) return;
+    const learner = loadedSectionLearners[idx];
+    const newUsername = document.getElementById(`edit-user-${idx}`).value.trim();
+    const newPassword = document.getElementById(`edit-pass-${idx}`).value.trim();
+    const btn = document.getElementById(`save-cred-btn-${idx}`);
+    const statusEl = document.getElementById("credentials-status");
+
+    if (!newUsername || !newPassword) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Username and password cannot be empty.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "update_learner_credentials",
+          studentId: learner.studentId,
+          username: newUsername,
+          password: newPassword,
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11,
+          sheetName: currentAdviser.sheetName || ""
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        loadedSectionLearners[idx].username = newUsername;
+        loadedSectionLearners[idx].password = newPassword;
+        statusEl.className = "status-banner status-success";
+        statusEl.innerText = `Updated login for ${learner.fullName} (User: ${newUsername}).`;
+      } else {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Failed to update credentials.";
+      }
+      statusEl.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error saving credentials: " + err.message;
+      statusEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Save";
+    }
+  }
+
+  function downloadCredentialsExcel() {
+    const sourceList = loadedSectionLearners.length > 0 ? loadedSectionLearners : extractedStudents;
+    const statusEl = document.getElementById("credentials-status");
+
+    if (!sourceList || sourceList.length === 0) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "No learners available to download. Click 'Load Student Logins' or upload an SF9 file first.";
+      statusEl.classList.remove("hidden");
+      return;
+    }
+
+    const gradeLevel = parseInt(document.getElementById("upload-grade-level").value, 10) || 11;
+    const section = (currentAdviser && currentAdviser.section) ? currentAdviser.section : "Section";
+
+    const rows = sourceList.map((st, idx) => ({
+      "#": idx + 1,
+      "LRN / Student ID": st.studentId,
+      "Full Name": st.fullName,
+      "Sex": st.sex || "",
+      "Username": st.username,
+      "Password": st.password,
+      "Grade Level": st.gradeLevel || gradeLevel,
+      "Section": st.section || section
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Student Logins");
+
+    const safeSec = String(section).replace(/[\\/?*[\]:]/g, "-").trim();
+    XLSX.writeFile(wb, `G${gradeLevel}_${safeSec}_Student_Logins.xlsx`);
+
+    statusEl.className = "status-banner status-success";
+    statusEl.innerText = `Downloaded Excel file: G${gradeLevel}_${safeSec}_Student_Logins.xlsx`;
+    statusEl.classList.remove("hidden");
   }
 </script>
 </body>

@@ -2,455 +2,632 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Learner Grade Access Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iraya High School - Term Grade Portal</title>
   <style>
     :root {
-      --primary-navy: #0f3c5c;
-      --accent-blue: #1a73e8;
-      --hover-blue: #1557b0;
-      --bg-slate: #eef3f8;
-      --card-bg: #ffffff;
-      --text-dark: #202124;
-      --text-muted: #5f6368;
-      --pass-green: #28a745;
-      --fail-red: #dc3545;
+      --primary-dark: #1e3a8a;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent-teal: #0d9488;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #e5e7eb;
+      --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+      --shadow-md: 0 10px 25px -5px rgba(37, 99, 235, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { 
-      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif; 
-      background-color: var(--bg-slate); 
-      color: var(--text-dark); 
-      min-height: 100vh;
-      overflow-x: hidden;
+    * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
+    body { background-color: #f8fafc; color: var(--text-main); padding: 20px 10px; }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
     }
 
-    .app-header {
-      background-color: var(--primary-navy);
-      color: white;
-      padding: 14px 20px;
+    /* Branding Header */
+    .school-header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 20px 24px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 4px solid #1d4ed8;
       flex-wrap: wrap;
-      gap: 12px;
     }
 
-    .header-branding { display: flex; align-items: center; gap: 12px; }
+    .brand-left { display: flex; align-items: center; gap: 16px; }
 
     .school-logo {
-      width: 48px;
-      height: 48px;
-      object-fit: contain;
-      background-color: #ffffff;
+      width: 54px;
+      height: 54px;
+      background: #ffffff;
+      color: var(--primary-dark);
       border-radius: 50%;
-      padding: 2px;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    }
-
-    .school-details { display: flex; flex-direction: column; }
-    .school-name { font-size: 16px; font-weight: 700; color: #ffffff; text-transform: uppercase; margin: 0; line-height: 1.2; }
-    .school-id { font-size: 11px; color: #cbd5e1; font-weight: 500; margin-top: 2px; }
-
-    .portal-badge {
-      font-size: 12px; font-weight: 600;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 5px 12px; border-radius: 20px;
-      text-transform: uppercase;
-    }
-
-    .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; }
-
-    .login-container {
-      max-width: 380px; margin: 40px auto;
-      background: var(--card-bg); padding: 25px;
-      border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08);
-      text-align: center;
-    }
-    .login-container h2 { color: var(--primary-navy); margin-bottom: 18px; font-size: 20px; }
-    input {
-      width: 100%; padding: 12px 14px; margin: 8px 0;
-      border: 1px solid #ced4da; border-radius: 8px; font-size: 14px;
-      outline: none; transition: border-color 0.2s;
-    }
-    input:focus { border-color: var(--accent-blue); }
-    .password-wrapper {
-      position: relative;
-      width: 100%;
-    }
-    .password-wrapper input {
-      padding-right: 44px;
-    }
-    .toggle-password {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: transparent;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      color: var(--text-muted);
-      padding: 4px 6px;
       display: flex;
       align-items: center;
       justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+      flex-shrink: 0;
     }
-    .toggle-password:hover { color: var(--accent-blue); }
-    .btn-primary {
-      width: 100%; padding: 12px; background-color: var(--accent-blue);
-      color: white; border: none; border-radius: 8px; font-size: 15px;
-      font-weight: 600; cursor: pointer; margin-top: 10px; transition: background 0.2s;
+
+    .school-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+    .school-info p { font-size: 12px; color: #dbeafe; font-weight: 500; }
+
+    .portal-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
     }
-    .btn-primary:hover { background-color: var(--hover-blue); }
-    .btn-primary:disabled { background-color: #a0aec0; cursor: not-allowed; }
-    .error { color: var(--fail-red); margin-top: 10px; font-size: 13px; }
 
-    .dashboard-grid { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
-    .card { background: var(--card-bg); border-radius: 14px; padding: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+    .content-body { padding: 20px; }
 
-    .profile-card { text-align: center; }
-    .avatar-icon {
-      width: 60px; height: 60px; background-color: #e8f0fe;
-      color: var(--accent-blue); border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      margin: 0 auto 12px auto; font-size: 28px;
+    /* Login Form */
+    .login-card { max-width: 400px; margin: 10px auto; }
+    .login-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 6px; }
+    .login-sub { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+    .form-group { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
+    input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.2s ease;
     }
-    .profile-card h3 { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
-    .profile-card h2 { color: var(--primary-navy); font-size: 20px; margin: 4px 0 12px 0; }
-    .profile-info { text-align: left; border-top: 1px solid #edf2f7; padding-top: 12px; font-size: 13px; }
-    .profile-info p { margin-bottom: 6px; color: var(--text-dark); }
-
-    .table-card { padding: 12px; width: 100%; overflow: hidden; }
-    table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
-    th {
-      background-color: var(--accent-blue); color: white; font-weight: 600;
-      padding: 10px 2px; text-align: center; font-size: 12px; text-transform: uppercase;
-      word-wrap: break-word;
+    input[type="text"]:focus, input[type="password"]:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
-    th:nth-child(1), td:nth-child(1) { width: 30%; text-align: left; padding-left: 6px; }
-    th:nth-child(2), td:nth-child(2) { width: 12%; }
-    th:nth-child(3), td:nth-child(3) { width: 12%; }
-    th:nth-child(4), td:nth-child(4) { width: 12%; }
-    th:nth-child(5), td:nth-child(5) { width: 17%; }
-    th:nth-child(6), td:nth-child(6) { width: 17%; }
-    th:first-child { border-top-left-radius: 8px; }
-    th:last-child { border-top-right-radius: 8px; }
 
-    td { padding: 9px 2px; border-bottom: 1px solid #edf2f7; text-align: center; font-size: 12px; word-wrap: break-word; }
-    td:first-child { font-weight: 600; color: #2d3748; line-height: 1.2; }
-    .highlight-row { background-color: #f7fafc; font-weight: 700; color: var(--primary-navy); }
-
-    .badge { display: inline-block; padding: 3px 6px; border-radius: 12px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: -0.3px; }
-    .badge-pass { background-color: #d4edda; color: var(--pass-green); }
-    .badge-fail { background-color: #f8d7da; color: var(--fail-red); }
-
-    .bottom-row { grid-column: span 2; display: grid; grid-template-columns: 1fr 260px; gap: 20px; }
-    .avg-card { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; background: linear-gradient(180deg, #ffffff 0%, #f4f8fd 100%); padding: 20px; }
-    .avg-card h4 { color: var(--primary-navy); font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; }
-    .avg-score { font-size: 38px; font-weight: 800; color: var(--accent-blue); margin-bottom: 6px; }
-
-    .actions-card { display: flex; flex-direction: column; gap: 10px; justify-content: center; }
-    .btn-outline {
-      width: 100%; padding: 11px; background: transparent; color: var(--accent-blue);
-      border: 2px solid var(--accent-blue); border-radius: 8px; font-weight: 600;
-      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px;
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
     }
-    .btn-outline:hover { background-color: #e8f0fe; }
-    .sync-timestamp { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 2px; }
-    .sync-status { font-size: 11px; color: var(--fail-red); text-align: center; min-height: 14px; }
+    .btn-block { width: 100%; padding: 12px; font-size: 15px; }
+    .btn-primary { background-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background-color: #1d4ed8; }
+    .btn-secondary { background-color: #f1f5f9; color: var(--text-main); border: 1px solid #cbd5e1; }
+    .btn-secondary:hover { background-color: #e2e8f0; }
+    .btn-calc { background-color: #059669; color: #ffffff; }
+    .btn-calc:hover { background-color: #047857; }
+    .btn-print { background-color: #0284c7; color: #ffffff; }
+    .btn-print:hover { background-color: #0369a1; }
+    .btn-danger { background-color: #ef4444; color: #ffffff; }
+    .btn-danger:hover { background-color: #dc2626; }
 
-    .desktop-label { display: inline; }
-    .mobile-label { display: none; }
+    .error-msg { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; }
+    .hidden { display: none !important; }
 
-    @media (max-width: 600px) {
-      .app-header { flex-direction: column; text-align: center; padding: 12px 10px; }
-      .header-branding { flex-direction: column; gap: 6px; }
-      .school-logo { width: 42px; height: 42px; }
-      .school-name { font-size: 15px; }
-      .school-id { font-size: 10px; }
-      .container { padding: 0 8px; margin: 12px auto; }
-      .dashboard-grid, .bottom-row { grid-template-columns: 1fr; gap: 12px; }
-      .bottom-row { grid-column: span 1; }
-      .card { padding: 12px 8px; border-radius: 10px; }
-      .desktop-label { display: none; }
-      .mobile-label { display: inline; }
-      th { font-size: 10px; padding: 8px 1px; }
-      td { font-size: 11px; padding: 8px 1px; }
-      .badge { font-size: 8px; padding: 2px 4px; }
-      .avg-score { font-size: 32px; }
+    .hint-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
+
+    /* Student Profile Bar */
+    .profile-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--primary-light);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+    }
+    .student-name { font-size: 18px; font-weight: 700; color: var(--primary-dark); }
+    .student-id { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .student-grade-tag {
+      display: inline-block;
+      margin-top: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .action-toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Desktop Table Styles */
+    .table-wrapper { width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
+    th { background-color: #f8fafc; color: #475569; font-weight: 700; padding: 12px 14px; border-bottom: 2px solid var(--border-color); }
+    td { padding: 12px 14px; border-bottom: 1px solid var(--border-color); color: var(--text-main); }
+    tr:last-child td { border-bottom: none; }
+    tr:nth-child(even) { background-color: #fbfcfd; }
+
+    /* Badges */
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; background-color: #3b82f6; display: inline-block; }
+    .badge-elective { background-color: var(--accent-teal); }
+    .badge-passed { background-color: #16a34a; }
+    .badge-failed { background-color: #dc2626; }
+
+    /* GWA Banner */
+    .gwa-banner {
+      margin-top: 20px;
+      padding: 16px 20px;
+      background: linear-gradient(90deg, #eff6ff 0%, #dbeafe 100%);
+      border-left: 5px solid var(--primary);
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gwa-label { font-size: 15px; font-weight: 600; color: var(--primary-dark); }
+    .gwa-value { font-size: 22px; font-weight: 800; color: var(--primary-dark); }
+
+    .calc-box {
+      margin-top: 15px;
+      text-align: center;
+      padding: 12px;
+      background: #f0fdf4;
+      border: 1px dashed #059669;
+      border-radius: 8px;
+    }
+
+    /* Mobile Responsive Layout */
+    @media screen and (max-width: 640px) {
+      body { padding: 10px 5px; }
+      .content-body { padding: 15px 12px; }
+      .school-header { padding: 16px; gap: 12px; }
+      .school-logo { width: 44px; height: 44px; font-size: 16px; }
+      .school-info h1 { font-size: 16px; }
+      .school-info p { font-size: 11px; }
+      .profile-bar { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px; }
+      .action-toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .action-toolbar .btn { padding: 8px 4px; font-size: 11px; white-space: nowrap; }
+      .table-wrapper { border: none; }
+      table, thead, tbody, th, td, tr { display: block; width: 100%; }
+      thead { display: none; }
+      tr { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; padding: 12px 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+      td { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; text-align: right; }
+      td:last-child { border-bottom: none; }
+      td::before { content: attr(data-label); font-weight: 700; color: #64748b; text-align: left; padding-right: 12px; }
+      td[data-label="Subject Name"] { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
+      td[data-label="Final Rating"], td[data-label="Final Grade"] { background-color: #eff6ff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; font-size: 14px; color: var(--primary-dark); }
+      .gwa-banner { flex-direction: column; gap: 6px; text-align: center; padding: 14px; }
+      .gwa-value { font-size: 20px; }
+    }
+
+    /* Print Layout */
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .container { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; border-radius: 0 !important; }
+      .no-print, .action-toolbar, #login-section, .calc-box, .portal-badge { display: none !important; }
+      .school-header { background: #1e3a8a !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 15px !important; }
+      .school-logo { background: #ffffff !important; color: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .profile-bar { background: #eff6ff !important; border: 1px solid #bfdbfe !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 14px 18px !important; margin-bottom: 15px !important; }
+      .table-wrapper { border: 1px solid #cbd5e1 !important; margin-top: 10px !important; width: 100% !important; }
+      table { display: table !important; width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
+      thead { display: table-header-group !important; }
+      tbody { display: table-row-group !important; }
+      tr { display: table-row !important; background: transparent !important; border: none !important; box-shadow: none !important; page-break-inside: avoid; }
+      th, td { display: table-cell !important; padding: 8px 10px !important; border-bottom: 1px solid #cbd5e1 !important; border-right: 1px solid #e2e8f0 !important; font-size: 11px !important; vertical-align: middle !important; }
+      th:last-child, td:last-child { border-right: none !important; }
+      th { background-color: #f1f5f9 !important; color: #1f2937 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700 !important; }
+      td::before { display: none !important; }
+      .col-term { width: 10%; text-align: left !important; }
+      .col-type { width: 10%; text-align: center !important; }
+      .col-subject { width: 32%; text-align: left !important; }
+      .col-units { width: 8%; text-align: center !important; }
+      .col-term-grade { width: 8%; text-align: center !important; }
+      .col-final { width: 12%; text-align: right !important; }
+      .col-remark { width: 12%; text-align: center !important; }
+      .gwa-banner { background: #eff6ff !important; border-left: 5px solid #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 16px !important; margin-top: 15px !important; }
     }
   </style>
 </head>
 <body>
 
-  <header class="app-header">
-    <div class="header-branding">
-      <img src="./school-logo.png" alt="Logo" class="school-logo" onerror="this.style.display='none';">
-      <div class="school-details">
-        <h1 class="school-name">IRAYA HIGH SCHOOL</h1>
-        <span class="school-id">School ID: 301234 | School Year: 2026-2027</span>
+<div class="container">
+  <!-- School Header -->
+  <div class="school-header">
+    <div class="brand-left">
+      <div class="school-logo">IHS</div>
+      <div class="school-info">
+        <h1>Iraya High School</h1>
+        <p>School ID: 305484 | School Year: 2026-2027</p>
       </div>
     </div>
-    <div class="portal-badge">Learner Grade Access Portal</div>
-  </header>
+    <span class="portal-badge">Learner Portal</span>
+  </div>
 
-  <div class="container">
-    <div id="login-view" class="login-container">
-      <h2>Sign In to Portal</h2>
-      <input type="text" id="username" placeholder="Username (First Name)" required>
-      <div class="password-wrapper">
-        <input type="password" id="password" placeholder="Password (LRN)" required>
-        <button type="button" id="toggle-password" class="toggle-password" onclick="togglePassword()" aria-label="Show password" title="Show password">👁️</button>
+  <div class="content-body">
+    <!-- Login Section -->
+    <div id="login-section" class="login-card">
+      <div class="login-title">Learner Grade Access Portal</div>
+      <div class="login-sub">View and print your official term grades</div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" placeholder="Enter your First Name (Proper Case)" autocomplete="username" onkeydown="if(event.key==='Enter') login()">
       </div>
-      <button class="btn-primary" id="login-btn" onclick="login()">Access Grades</button>
-      <p id="error-msg" class="error"></p>
+      <div class="form-group">
+        <label for="password">Password (LRN)</label>
+        <input type="password" id="password" placeholder="Enter your 12-digit LRN" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
+      </div>
+      <button id="login-btn" class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
+      <div id="error-msg" class="error-msg"></div>
     </div>
 
-    <div id="dashboard-view" style="display: none;">
-      <div class="dashboard-grid">
-        <div class="card profile-card">
-          <div class="avatar-icon">👤</div>
-          <h3>Welcome,</h3>
-          <h2 id="student-name">-</h2>
-          <div class="profile-info">
-            <p><strong>Student ID:</strong> <span id="student-id">-</span></p>
-            <p><strong>Grade Level:</strong> <span id="student-grade">-</span></p>
-          </div>
+    <!-- Dashboard Section -->
+    <div id="dashboard-section" class="hidden">
+      <!-- Profile Card -->
+      <div class="profile-bar">
+        <div>
+          <div id="student-name" class="student-name">Learner Name</div>
+          <div id="student-id-display" class="student-id">Student ID: -</div>
+          <span id="student-grade" class="student-grade-tag">Grade -</span>
         </div>
 
-        <div class="card table-card">
-          <table id="grades-table">
-            <thead id="grades-head">
+        <div class="action-toolbar no-print">
+          <button id="sync-btn" class="btn btn-secondary" onclick="syncData()">
+            🔄 Sync Data
+          </button>
+          <button class="btn btn-print" onclick="window.print()">
+            🖨️ Print
+          </button>
+          <button class="btn btn-danger" onclick="logout()">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px;">Academic Performance (SF9 Report on Learning Progress)</h3>
+      <div id="grades-container"></div>
+
+      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 22px 0 12px 0;">Attendance Record Summary</h3>
+      <div id="attendance-container"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Replace with your Google Apps Script Web App URL
+  const API_URL = "https://script.google.com/macros/s/AKfycbxiLEJsJHIMMjSzDD3JHBmkAxJpxaRdiF3wAD6iAxBrtkjk11pxgYCUQcRQua4FyctK/exec";
+
+  let currentCredentials = { username: "", password: "" };
+  let currentStudentData = null;
+
+  async function login() {
+    const user = document.getElementById("username").value.trim();
+    const pass = document.getElementById("password").value.trim();
+    const errorMsg = document.getElementById("error-msg");
+    const loginBtn = document.getElementById("login-btn");
+
+    errorMsg.innerText = "";
+    if (!user || !pass) {
+      errorMsg.innerText = "Please enter both username and password.";
+      return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Signing in...";
+
+    currentCredentials = { username: user, password: pass };
+    await fetchAndRenderGrades();
+
+    loginBtn.disabled = false;
+    loginBtn.innerText = "Login to View Grades";
+  }
+
+  async function syncData() {
+    const syncBtn = document.getElementById("sync-btn");
+    syncBtn.innerText = "🔄 Syncing...";
+    syncBtn.disabled = true;
+
+    await fetchAndRenderGrades();
+
+    setTimeout(() => {
+      syncBtn.innerText = "🔄 Sync Data";
+      syncBtn.disabled = false;
+    }, 400);
+  }
+
+  async function fetchAndRenderGrades() {
+    const errorMsg = document.getElementById("error-msg");
+
+    try {
+      const cacheBustUrl = `${API_URL}?_t=${Date.now()}`;
+
+      const response = await fetch(cacheBustUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          ...currentCredentials,
+          _timestamp: Date.now()
+        })
+      });
+
+      const data = await response.json();
+
+      if (data.status === "error") {
+        errorMsg.innerText = "Incorrect Username or Password, try again";
+      } else {
+        currentStudentData = data;
+        renderDashboard(data);
+      }
+    } catch (err) {
+      errorMsg.innerText = "Unable to connect to server. Check your connection.";
+      console.error("Fetch Error:", err);
+    }
+  }
+
+  function renderDashboard(data) {
+    document.getElementById("login-section").classList.add("hidden");
+    document.getElementById("dashboard-section").classList.remove("hidden");
+
+    document.getElementById("student-name").innerText = data.student.fullName;
+    document.getElementById("student-id-display").innerText = `Student ID: ${data.student.studentId}`;
+    document.getElementById("student-grade").innerText = `Grade ${data.student.gradeLevel}`;
+
+    const container = document.getElementById("grades-container");
+    container.innerHTML = "";
+
+    let html = `<div class="table-wrapper"><table>`;
+
+    if (data.student.gradeLevel === 11) {
+      html += `
+        <thead>
+          <tr>
+            <th class="col-type">Type</th>
+            <th class="col-subject">Subject Name</th>
+            <th class="col-units">Units</th>
+            <th class="col-term-grade">Term 1</th>
+            <th class="col-term-grade">Term 2</th>
+            <th class="col-term-grade">Term 3</th>
+            <th class="col-final">Final Rating</th>
+            <th class="col-remark">Remarks</th>
+          </tr>
+        </thead>
+        <tbody>`;
+
+      data.grades.forEach(item => {
+        const typeBadge = item.subjectType === 'Elective' ? 'badge-elective' : '';
+        let remarkBadge = '-';
+        if (item.remark === 'Passed') {
+          remarkBadge = `<span class="badge badge-passed">Passed</span>`;
+        } else if (item.remark === 'Failed') {
+          remarkBadge = `<span class="badge badge-failed">Failed</span>`;
+        }
+
+        html += `
+          <tr>
+            <td class="col-type" data-label="Type"><span class="badge ${typeBadge}">${item.subjectType}</span></td>
+            <td class="col-subject" data-label="Subject Name"><strong>${item.subjectName}</strong></td>
+            <td class="col-units" data-label="Units">${item.units}</td>
+            <td class="col-term-grade" data-label="Term 1">${item.term1 ?? '-'}</td>
+            <td class="col-term-grade" data-label="Term 2">${item.term2 ?? '-'}</td>
+            <td class="col-term-grade" data-label="Term 3">${item.term3 ?? '-'}</td>
+            <td class="col-final" data-label="Final Rating"><strong>${item.finalRating ?? '-'}</strong></td>
+            <td class="col-remark" data-label="Remarks">${remarkBadge}</td>
+          </tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+
+      if (data.generalAverage !== null) {
+        html += `
+          <div class="gwa-banner">
+            <span class="gwa-label">General Weighted Average (GWA)</span>
+            <span class="gwa-value">${data.generalAverage}%</span>
+          </div>`;
+      }
+
+    } else {
+      // Grade 12 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT
+      const g12Template = [
+        { name: "Academic Elective 4", activeTerm: 1 },
+        { name: "Academic Elective 5", activeTerm: 1 },
+        { name: "Academic Elective 6", activeTerm: 1 },
+        { name: "Academic Elective 7", activeTerm: 1 },
+        { name: "Academic Elective 8", activeTerm: 2 },
+        { name: "Academic Elective 9", activeTerm: 2 },
+        { name: "Academic Elective 10", activeTerm: 2 },
+        { name: "Academic Elective 11", activeTerm: 2 },
+        { name: "Academic Elective 12", activeTerm: 3 },
+        { name: "Academic Elective 13", activeTerm: 3 },
+        { name: "Academic Elective 14", activeTerm: 3 },
+        { name: "Academic Elective 15", activeTerm: 3 }
+      ];
+
+      const gradesList = Array.isArray(data.grades) ? data.grades : [];
+      let totalWeighted = 0;
+      let totalUnitsEarned = 0;
+
+      const findGradeForElective = (slot, idx) => {
+        // Match by subject name first, then by position/term
+        const byName = gradesList.find(g =>
+          String(g.subjectName || "").toLowerCase().includes(slot.name.toLowerCase())
+        );
+        if (byName) return byName;
+        return gradesList[idx] || null;
+      };
+
+      html = `
+        <div style="text-align:center; font-weight:800; font-size:15px; color:#111827; margin-bottom:8px; letter-spacing:0.3px;">
+          LEARNING PROGRESS AND ACHIEVEMENT
+        </div>
+        <div class="table-wrapper" style="border:1.5px solid #334155;">
+          <table style="border-collapse:collapse;">
+            <thead>
               <tr>
-                <th>Subject</th>
-                <th><span class="desktop-label">Term 1</span><span class="mobile-label">T1</span></th>
-                <th><span class="desktop-label">Term 2</span><span class="mobile-label">T2</span></th>
-                <th><span class="desktop-label">Term 3</span><span class="mobile-label">T3</span></th>
-                <th><span class="desktop-label">Final Grade</span><span class="mobile-label">Final</span></th>
-                <th><span class="desktop-label">Remarks</span><span class="mobile-label">Status</span></th>
+                <th rowspan="2" style="width:38%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Learning Areas</th>
+                <th colspan="3" style="border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">TERM</th>
+                <th rowspan="2" style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Units</th>
+                <th rowspan="2" style="width:12%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Final<br>Grade</th>
+                <th rowspan="2" style="width:14%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Remarks</th>
+              </tr>
+              <tr>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T1</th>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T2</th>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T3</th>
               </tr>
             </thead>
-            <tbody id="grades-body"></tbody>
-            <tfoot id="grades-foot">
-              <tr class="highlight-row">
-                <td>Term Average</td>
-                <td id="t1-avg">-</td>
-                <td id="t2-avg">-</td>
-                <td id="t3-avg">-</td>
-                <td id="final-gen-avg-cell">-</td>
-                <td id="final-gen-status-cell">-</td>
-              </tr>
-            </tfoot>
-          </table>
+            <tbody>
+              <tr>
+                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
+                  Elective Subjects
+                </td>
+              </tr>`;
 
-          <!-- Grade 11 Performance Descriptors -->
-          <div id="g11-descriptors" style="display: none; margin-top: 14px; border-top: 1px solid #edf2f7; padding-top: 12px;">
-            <h4 style="font-size: 12px; color: var(--primary-navy); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; text-align: left;">
-              Performance Descriptors
-            </h4>
-            <table style="table-layout: fixed; width: 100%; font-size: 11px;">
+      g12Template.forEach((slot, idx) => {
+        const matched = findGradeForElective(slot, idx);
+        const displayName = (matched && matched.subjectName) ? matched.subjectName : slot.name;
+        const score = (matched && matched.finalRating !== null && matched.finalRating !== undefined && !isNaN(matched.finalRating))
+          ? Math.round(matched.finalRating)
+          : null;
+        const units = 3;
+
+        if (score !== null) {
+          totalWeighted += score * units;
+          totalUnitsEarned += units;
+        }
+
+        const remarkText = score !== null ? (score >= 75 ? "Passed" : "Failed") : "";
+        const remarkHtml = remarkText === "Passed"
+          ? `<span class="badge badge-passed">Passed</span>`
+          : remarkText === "Failed"
+            ? `<span class="badge badge-failed">Failed</span>`
+            : "";
+
+        const inactiveBg = "background-color:#9ca3af;";
+        const activeBg = "background-color:#d1d5db; font-weight:600;";
+
+        const t1Cell = slot.activeTerm === 1
+          ? `<td data-label="T1" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T1" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t2Cell = slot.activeTerm === 2
+          ? `<td data-label="T2" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T2" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t3Cell = slot.activeTerm === 3
+          ? `<td data-label="T3" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T3" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+
+        html += `
+          <tr>
+            <td data-label="Learning Area" style="border:1px solid #475569; padding:8px 12px;">${displayName}</td>
+            ${t1Cell}
+            ${t2Cell}
+            ${t3Cell}
+            <td data-label="Units" style="border:1px solid #475569; text-align:center;">${units}</td>
+            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700; background:#d1d5db;">${score !== null ? score : ""}</td>
+            <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#d1d5db;">${remarkHtml}</td>
+          </tr>`;
+      });
+
+      const computedGWA = totalUnitsEarned === 36 ? Math.round(totalWeighted / totalUnitsEarned) : null;
+      const gwaRemark = computedGWA !== null
+        ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
+        : "";
+
+      html += `
+              <tr>
+                <td colspan="4" style="border:1px solid #475569; text-align:center; font-style:italic; font-weight:700; padding:10px;">
+                  General Average
+                </td>
+                <td data-label="Total Units" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">36</td>
+                <td data-label="General Average" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">${computedGWA !== null ? computedGWA : ""}</td>
+                <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#cbd5e1;">${gwaRemark}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div style="font-weight:800; font-size:13px; color:#111827; margin-bottom:6px; letter-spacing:0.3px;">
+            PERFORMANCE DESCRIPTORS
+          </div>
+          <div class="table-wrapper" style="border:1px solid #cbd5e1;">
+            <table>
               <thead>
                 <tr>
-                  <th style="width: 34%; text-align: center;">Grading Scale</th>
-                  <th style="width: 33%; text-align: center;">Descriptors</th>
-                  <th style="width: 33%; text-align: center;">Remarks</th>
+                  <th style="text-align:center; background:#f8fafc;">Grading Scale</th>
+                  <th style="text-align:center; background:#f8fafc;">Descriptors</th>
+                  <th style="text-align:center; background:#f8fafc;">Remarks</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td>90-100</td><td>Advancing</td><td><span class="badge badge-pass">Passed</span></td></tr>
-                <tr><td>80-89</td><td>Benchmarking</td><td><span class="badge badge-pass">Passed</span></td></tr>
-                <tr><td>75-79</td><td>Connecting</td><td><span class="badge badge-pass">Passed</span></td></tr>
-                <tr><td>65-74</td><td>Developing</td><td><span class="badge badge-fail">Failed</span></td></tr>
-                <tr><td>0-64</td><td>Emerging</td><td><span class="badge badge-fail">Failed</span></td></tr>
+                <tr><td style="text-align:center;">90-100</td><td style="text-align:center;">Advancing</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">80-89</td><td style="text-align:center;">Benchmarking</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">75-79</td><td style="text-align:center;">Connecting</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">65-74</td><td style="text-align:center;">Developing</td><td style="text-align:center;">Failed</td></tr>
+                <tr><td style="text-align:center;">0-64</td><td style="text-align:center;">Emerging</td><td style="text-align:center;">Failed</td></tr>
               </tbody>
             </table>
           </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxZfe8_HcxJi5AHVProoE3ZWliMgcGLbImurMAlCJ7Ci7eM3BlDvPoi2OX_s55SKMdVmg/exec";
-    let activeUser = "";
-    let activePass = "";
-
-    function togglePassword() {
-      const passInput = document.getElementById('password');
-      const gHead = document.getElementById('grades-head');
-      const tbody = document.getElementById('grades-body');
-      const gFoot = document.getElementById('grades-foot');
-      const g11Desc = document.getElementById('g11-descriptors');
-      tbody.innerHTML = '';
-
-      const isG11 = !!student.isGrade11 || /\b(grade\s*11|g\s*11|11)\b/i.test(String(student.gradeLevel || ''));
-      g11Desc.style.display = isG11 ? 'block' : 'none';
-
-      if (isG11) {
-        gHead.innerHTML = `
-          <tr>
-            <th rowspan="2" style="width: 38%; text-align: left; padding-left: 6px;">Learning Areas</th>
-            <th colspan="3" style="width: 24%;">TERM</th>
-            <th rowspan="2" style="width: 10%;">Units</th>
-            <th rowspan="2" style="width: 14%;">Final Grade</th>
-            <th rowspan="2" style="width: 14%;">Remarks</th>
-          </tr>
-          <tr>
-            <th style="width: 8%;">T1</th>
-            <th style="width: 8%;">T2</th>
-            <th style="width: 8%;">T3</th>
-          </tr>
-        `;
-
-        const unitsMap = ["6", "", "", "6", "6", "6", "6", "3", "3", "3"];
-        const shadeStyle = 'background-color: #9ca3af; color: transparent;';
-        const badgeFor = (st) => {
-          const up = String(st || '').toUpperCase();
-          if (up === 'PASSED') return `<span class="badge badge-pass">Passed</span>`;
-          if (up === 'FAILED') return `<span class="badge badge-fail">Failed</span>`;
-          return st || '';
-        };
-
-        tbody.innerHTML += `<tr class="highlight-row"><td colspan="7" style="text-align:left; font-style:italic; padding-left:6px;">Core Subjects</td></tr>`;
-        student.subjectReport.forEach((item, idx) => {
-          if (idx === 7) {
-            tbody.innerHTML += `<tr class="highlight-row"><td colspan="7" style="text-align:left; font-style:italic; padding-left:6px;">Elective Subjects</td></tr>`;
-          }
-          const isSubRow = (idx === 1 || idx === 2);
-          const nameStyle = isSubRow ? 'padding-left: 18px; font-style: italic; font-weight: 500;' : '';
-          const t1Td = (idx === 8 || idx === 9) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term1}</td>`;
-          const t2Td = (idx === 7 || idx === 9) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term2}</td>`;
-          const t3Td = (idx === 7 || idx === 8) ? `<td style="${shadeStyle}"></td>` : `<td>${item.term3}</td>`;
-          const finalTd = isSubRow ? `<td></td>` : `<td><strong>${item.subjectFinalGrade}</strong></td>`;
-          const statusTd = isSubRow ? `<td></td>` : `<td>${badgeFor(item.status)}</td>`;
-
-          tbody.innerHTML += `
-            <tr>
-              <td style="text-align:left; ${nameStyle}">${item.subject}</td>
-              ${t1Td}
-              ${t2Td}
-              ${t3Td}
-              <td><strong>${unitsMap[idx] || ''}</strong></td>
-              ${finalTd}
-              ${statusTd}
-            </tr>
-          `;
-        });
-
-        gFoot.innerHTML = `
-          <tr class="highlight-row">
-            <td style="text-align:right; font-style:italic; padding-right:8px;" colspan="4">General Average</td>
-            <td><strong>39</strong></td>
-            <td id="final-gen-avg-cell">${student.finalGeneralAverage || '-'}</td>
-            <td id="final-gen-status-cell">-</td>
-          </tr>
-        `;
-      } else {
-        gHead.innerHTML = `
-          <tr>
-            <th>Subject</th>
-            <th><span class="desktop-label">Term 1</span><span class="mobile-label">T1</span></th>
-            <th><span class="desktop-label">Term 2</span><span class="mobile-label">T2</span></th>
-            <th><span class="desktop-label">Term 3</span><span class="mobile-label">T3</span></th>
-            <th><span class="desktop-label">Final Grade</span><span class="mobile-label">Final</span></th>
-            <th><span class="desktop-label">Remarks</span><span class="mobile-label">Status</span></th>
-          </tr>
-        `;
-
-        student.subjectReport.forEach(item => {
-          let badgeHtml = '-';
-          if (item.status === 'PASSED') badgeHtml = `<span class="badge badge-pass">PASSED</span>`;
-          else if (item.status === 'FAILED') badgeHtml = `<span class="badge badge-fail">FAILED</span>`;
-
-          tbody.innerHTML += `
-            <tr>
-              <td>${item.subject}</td>
-              <td>${item.term1}</td>
-              <td>${item.term2}</td>
-              <td>${item.term3}</td>
-              <td><strong>${item.subjectFinalGrade}</strong></td>
-              <td>${badgeHtml}</td>
-            </tr>
-          `;
-        });
-
-        gFoot.innerHTML = `
-          <tr class="highlight-row">
-            <td>Term Average</td>
-            <td id="t1-avg">${student.termAverages.term1 || '-'}</td>
-            <td id="t2-avg">${student.termAverages.term2 || '-'}</td>
-            <td id="t3-avg">${student.termAverages.term3 || '-'}</td>
-            <td id="final-gen-avg-cell">${student.finalGeneralAverage || '-'}</td>
-            <td id="final-gen-status-cell">-</td>
-          </tr>
-        `;
-      }
-
-      const statusCell = document.getElementById('final-gen-status-cell');
-      if (student.overallStatus === "PASSED") statusCell.innerHTML = `<span class="badge badge-pass">PASSED</span>`;
-      else if (student.overallStatus === "FAILED") statusCell.innerHTML = `<span class="badge badge-fail">FAILED</span>`;
-      else statusCell.innerText = '-';
-
-      document.getElementById('final-general-average').innerText = student.finalGeneralAverage || '-';
-      const statusPillEl = document.getElementById('overall-status-pill');
-      if (student.overallStatus === "PASSED") statusPillEl.innerHTML = `<span class="badge badge-pass" style="font-size:12px; padding:5px 14px;">STATUS: PASSED</span>`;
-      else if (student.overallStatus === "FAILED") statusPillEl.innerHTML = `<span class="badge badge-fail" style="font-size:12px; padding:5px 14px;">STATUS: FAILED</span>`;
-      else statusPillEl.innerHTML = ``;
-
-      const attHead = document.getElementById('attendance-head');
-      const attBody = document.getElementById('attendance-body');
-      const months = Array.isArray(student.attendanceMonths) ? student.attendanceMonths : [];
-      const monthlyValues = Array.isArray(student.attendance) ? student.attendance : [];
-
-      if (months.length > 0 && monthlyValues.length > 0) {
-        const colWidth = (100 / (months.length + 1)).toFixed(2) + '%';
-        const totalPresent = months.reduce((sum, _, i) => {
-          const v = Number(monthlyValues[i]);
-          return sum + (!isNaN(v) ? v : 0);
-        }, 0);
-
-        attHead.innerHTML = `<tr>` +
-          months.map(m => `<th style="width:${colWidth}; text-align:center; padding:10px 2px;">${m || '-'}</th>`).join('') +
-          `<th style="width:${colWidth}; text-align:center; padding:10px 2px; background-color:var(--primary-navy);">Total</th>` +
-          `</tr>`;
-        attBody.innerHTML = `<tr>` +
-          months.map((_, i) => `<td style="width:${colWidth}; text-align:center; padding:9px 2px;"><strong>${monthlyValues[i] !== undefined && monthlyValues[i] !== '' ? monthlyValues[i] : '-'}</strong></td>`).join('') +
-          `<td style="width:${colWidth}; text-align:center; padding:9px 2px; background-color:#f7fafc; color:var(--primary-navy);"><strong>${totalPresent}</strong></td>` +
-          `</tr>`;
-      } else {
-        attHead.innerHTML = `<tr><th>Month</th><th>Days Present</th></tr>`;
-        attBody.innerHTML = `
-          <tr>
-            <td colspan="2" style="color: var(--text-muted); font-style: italic; padding: 12px;">
-              No attendance record synced yet.
-            </td>
-          </tr>
-        `;
-      }
-
-      const now = new Date();
-      document.getElementById('sync-time').innerText = "Last synced: " + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        </div>`;
     }
 
-    function logout() {
-      activeUser = "";
-      activePass = "";
-      document.getElementById('username').value = '';
-      const passInput = document.getElementById('password');
-      passInput.value = '';
-      passInput.type = 'password';
-      const toggleBtn = document.getElementById('toggle-password');
-      toggleBtn.innerText = '👁️';
-      toggleBtn.setAttribute('aria-label', 'Show password');
-      toggleBtn.setAttribute('title', 'Show password');
-      document.getElementById('sync-status').innerText = '';
-      document.getElementById('dashboard-view').style.display = 'none';
-      document.getElementById('login-view').style.display = 'block';
+    container.innerHTML = html;
+
+    // Render Attendance Summary
+    const attContainer = document.getElementById("attendance-container");
+    if (attContainer) {
+      if (data.attendance && data.attendance.length > 0) {
+        let attHtml = `<div class="table-wrapper"><table><thead><tr>`;
+        attHtml += `<th>Month</th><th>No. of School Days</th><th>No. of Days Present</th><th>No. of Days Absent</th>`;
+        attHtml += `</tr></thead><tbody>`;
+        data.attendance.forEach(row => {
+          attHtml += `<tr>
+            <td data-label="Month"><strong>${row.month}</strong></td>
+            <td data-label="School Days">${row.schoolDays ?? '-'}</td>
+            <td data-label="Present">${row.present ?? '-'}</td>
+            <td data-label="Absent">${row.absent ?? '-'}</td>
+          </tr>`;
+        });
+        attHtml += `</tbody></table></div>`;
+        attContainer.innerHTML = attHtml;
+      } else {
+        attContainer.innerHTML = `<div style="padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; color:#64748b;">
+          No attendance record synced yet. Once your adviser clicks <strong>Attendance Record Summary</strong> in the Adviser Portal, your monthly attendance will appear here.
+        </div>`;
+      }
     }
-  </script>
+  }
+
+  function logout() {
+    currentCredentials = { username: "", password: "" };
+    currentStudentData = null;
+    document.getElementById("dashboard-section").classList.add("hidden");
+    document.getElementById("login-section").classList.remove("hidden");
+    document.getElementById("username").value = "";
+    document.getElementById("password").value = "";
+    document.getElementById("error-msg").innerText = "";
+  }
+</script>
 </body>
 </html>

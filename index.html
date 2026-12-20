@@ -273,20 +273,14 @@
 
       <div class="form-group">
         <label for="username">Username</label>
-        <input type="text" id="username" placeholder="Enter your First Name (Proper Case)" autocomplete="username">
+        <input type="text" id="username" placeholder="Enter your First Name (Proper Case)" autocomplete="username" onkeydown="if(event.key==='Enter') login()">
       </div>
       <div class="form-group">
         <label for="password">Password (LRN)</label>
-        <input type="password" id="password" placeholder="Enter your 12-digit LRN" autocomplete="current-password">
+        <input type="password" id="password" placeholder="Enter your 12-digit LRN" autocomplete="current-password" onkeydown="if(event.key==='Enter') login()">
       </div>
-      <button class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
+      <button id="login-btn" class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
       <div id="error-msg" class="error-msg"></div>
-
-      <div class="hint-box">
-        <strong>Default Student Login:</strong><br>
-        Username: Your complete <strong>First Name</strong> in Proper Case<br>
-        Password: Your <strong>LRN</strong> (Student ID)
-      </div>
     </div>
 
     <!-- Dashboard Section -->
@@ -332,6 +326,7 @@
     const user = document.getElementById("username").value.trim();
     const pass = document.getElementById("password").value.trim();
     const errorMsg = document.getElementById("error-msg");
+    const loginBtn = document.getElementById("login-btn");
 
     errorMsg.innerText = "";
     if (!user || !pass) {
@@ -339,8 +334,14 @@
       return;
     }
 
+    loginBtn.disabled = true;
+    loginBtn.innerText = "Signing in...";
+
     currentCredentials = { username: user, password: pass };
     await fetchAndRenderGrades();
+
+    loginBtn.disabled = false;
+    loginBtn.innerText = "Login to View Grades";
   }
 
   async function syncData() {
@@ -374,7 +375,7 @@
       const data = await response.json();
 
       if (data.status === "error") {
-        errorMsg.innerText = data.message;
+        errorMsg.innerText = "Incorrect Username or Password, try again";
       } else {
         currentStudentData = data;
         renderDashboard(data);

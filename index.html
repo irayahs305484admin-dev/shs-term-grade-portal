@@ -37,9 +37,13 @@
       padding: 20px 24px;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 16px;
       border-bottom: 4px solid #1d4ed8;
+      flex-wrap: wrap;
     }
+
+    .brand-left { display: flex; align-items: center; gap: 16px; }
 
     .school-logo {
       width: 54px;
@@ -50,8 +54,8 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      font-weight: bold;
+      font-size: 20px;
+      font-weight: 800;
       box-shadow: 0 4px 6px rgba(0,0,0,0.15);
       flex-shrink: 0;
     }
@@ -59,11 +63,21 @@
     .school-info h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
     .school-info p { font-size: 12px; color: #dbeafe; font-weight: 500; }
 
+    .portal-badge {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     .content-body { padding: 20px; }
 
     /* Login Form */
     .login-card { max-width: 400px; margin: 10px auto; }
-    .login-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 20px; }
+    .login-title { font-size: 18px; font-weight: 700; color: var(--primary-dark); text-align: center; margin-bottom: 6px; }
+    .login-sub { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
     .form-group { margin-bottom: 16px; }
     label { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
     input[type="text"], input[type="password"] {
@@ -93,6 +107,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
+      text-decoration: none;
     }
     .btn-block { width: 100%; padding: 12px; font-size: 15px; }
     .btn-primary { background-color: var(--primary); color: #ffffff; }
@@ -108,6 +123,17 @@
 
     .error-msg { color: #dc2626; font-size: 13px; text-align: center; margin-top: 12px; font-weight: 500; }
     .hidden { display: none !important; }
+
+    .hint-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.5;
+    }
 
     /* Student Profile Bar */
     .profile-bar {
@@ -172,131 +198,47 @@
       border-radius: 8px;
     }
 
-    /* =========================================================
-       📱 MOBILE RESPONSIVE AUTOFIT LAYOUT (Screens <= 640px)
-       ========================================================= */
+    /* Mobile Responsive Layout */
     @media screen and (max-width: 640px) {
       body { padding: 10px 5px; }
       .content-body { padding: 15px 12px; }
-
       .school-header { padding: 16px; gap: 12px; }
-      .school-logo { width: 44px; height: 44px; font-size: 18px; }
+      .school-logo { width: 44px; height: 44px; font-size: 16px; }
       .school-info h1 { font-size: 16px; }
       .school-info p { font-size: 11px; }
-
-      .profile-bar {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 14px;
-        padding: 14px;
-      }
-
-      .action-toolbar {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr 1fr;
-        gap: 6px;
-      }
-
+      .profile-bar { flex-direction: column; align-items: stretch; gap: 14px; padding: 14px; }
+      .action-toolbar { width: 100%; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
       .action-toolbar .btn { padding: 8px 4px; font-size: 11px; white-space: nowrap; }
-
       .table-wrapper { border: none; }
       table, thead, tbody, th, td, tr { display: block; width: 100%; }
       thead { display: none; }
-
-      tr {
-        background: #ffffff;
-        border: 1px solid #cbd5e1;
-        border-radius: 10px;
-        margin-bottom: 14px;
-        padding: 12px 14px;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.03);
-      }
-
-      td {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 8px 0;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 13px;
-        text-align: right;
-      }
-
+      tr { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; margin-bottom: 14px; padding: 12px 14px; box-shadow: 0 2px 5px rgba(0,0,0,0.03); }
+      td { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 13px; text-align: right; }
       td:last-child { border-bottom: none; }
-      td::before {
-        content: attr(data-label);
-        font-weight: 700;
-        color: #64748b;
-        text-align: left;
-        padding-right: 12px;
-      }
-
+      td::before { content: attr(data-label); font-weight: 700; color: #64748b; text-align: left; padding-right: 12px; }
       td[data-label="Subject Name"] { font-size: 14px; font-weight: 700; color: var(--primary-dark); }
-      td[data-label="Final Rating"], td[data-label="Final Grade"] {
-        background-color: #eff6ff;
-        padding: 8px 10px;
-        border-radius: 6px;
-        margin-top: 4px;
-        font-size: 14px;
-        color: var(--primary-dark);
-      }
-
+      td[data-label="Final Rating"], td[data-label="Final Grade"] { background-color: #eff6ff; padding: 8px 10px; border-radius: 6px; margin-top: 4px; font-size: 14px; color: var(--primary-dark); }
       .gwa-banner { flex-direction: column; gap: 6px; text-align: center; padding: 14px; }
       .gwa-value { font-size: 20px; }
     }
 
-    /* =========================================================
-       🖨️ STRICT PRINT & PDF LAYOUT ALIGNMENT
-       ========================================================= */
+    /* Print Layout */
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
       .container { box-shadow: none !important; border: none !important; max-width: 100% !important; width: 100% !important; border-radius: 0 !important; }
-      .no-print, .action-toolbar, #login-section, .calc-box { display: none !important; }
-      
-      .school-header {
-        background: #1e3a8a !important;
-        color: #ffffff !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        padding: 15px !important;
-      }
+      .no-print, .action-toolbar, #login-section, .calc-box, .portal-badge { display: none !important; }
+      .school-header { background: #1e3a8a !important; color: #ffffff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 15px !important; }
       .school-logo { background: #ffffff !important; color: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      
-      .profile-bar {
-        background: #eff6ff !important;
-        border: 1px solid #bfdbfe !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        padding: 14px 18px !important;
-        margin-bottom: 15px !important;
-      }
-
+      .profile-bar { background: #eff6ff !important; border: 1px solid #bfdbfe !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 14px 18px !important; margin-bottom: 15px !important; }
       .table-wrapper { border: 1px solid #cbd5e1 !important; margin-top: 10px !important; width: 100% !important; }
       table { display: table !important; width: 100% !important; table-layout: fixed !important; border-collapse: collapse !important; }
       thead { display: table-header-group !important; }
       tbody { display: table-row-group !important; }
       tr { display: table-row !important; background: transparent !important; border: none !important; box-shadow: none !important; page-break-inside: avoid; }
-      th, td {
-        display: table-cell !important;
-        padding: 8px 10px !important;
-        border-bottom: 1px solid #cbd5e1 !important;
-        border-right: 1px solid #e2e8f0 !important;
-        font-size: 11px !important;
-        vertical-align: middle !important;
-      }
+      th, td { display: table-cell !important; padding: 8px 10px !important; border-bottom: 1px solid #cbd5e1 !important; border-right: 1px solid #e2e8f0 !important; font-size: 11px !important; vertical-align: middle !important; }
       th:last-child, td:last-child { border-right: none !important; }
-      th {
-        background-color: #f1f5f9 !important;
-        color: #1f2937 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        font-weight: 700 !important;
-      }
-      
+      th { background-color: #f1f5f9 !important; color: #1f2937 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-weight: 700 !important; }
       td::before { display: none !important; }
-
-      /* Column Print Width Alignments */
       .col-term { width: 10%; text-align: left !important; }
       .col-type { width: 10%; text-align: center !important; }
       .col-subject { width: 32%; text-align: left !important; }
@@ -304,15 +246,7 @@
       .col-term-grade { width: 8%; text-align: center !important; }
       .col-final { width: 12%; text-align: right !important; }
       .col-remark { width: 12%; text-align: center !important; }
-
-      .gwa-banner {
-        background: #eff6ff !important;
-        border-left: 5px solid #1e3a8a !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-        padding: 12px 16px !important;
-        margin-top: 15px !important;
-      }
+      .gwa-banner { background: #eff6ff !important; border-left: 5px solid #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 12px 16px !important; margin-top: 15px !important; }
     }
   </style>
 </head>
@@ -321,27 +255,38 @@
 <div class="container">
   <!-- School Header -->
   <div class="school-header">
-    <div class="school-logo">IHS</div>
-    <div class="school-info">
-      <h1>Iraya High School</h1>
-      <p>School ID: 305484 | School Year: 2026-2027</p>
+    <div class="brand-left">
+      <div class="school-logo">IHS</div>
+      <div class="school-info">
+        <h1>Iraya High School</h1>
+        <p>School ID: 305484 | School Year: 2026-2027</p>
+      </div>
     </div>
+    <span class="portal-badge">Learner Portal</span>
   </div>
 
   <div class="content-body">
     <!-- Login Section -->
     <div id="login-section" class="login-card">
-      <div class="login-title">Learner Grade Access Portal <br>for Senior High School</div>
+      <div class="login-title">Learner Grade Access Portal</div>
+      <div class="login-sub">View and print your official term grades</div>
+
       <div class="form-group">
         <label for="username">Username</label>
-        <input type="text" id="username" placeholder="Enter assigned username" autocomplete="username">
+        <input type="text" id="username" placeholder="Enter your First Name (Proper Case)" autocomplete="username">
       </div>
       <div class="form-group">
-        <label for="password">Password</label>
-        <input type="password" id="password" placeholder="Enter password" autocomplete="current-password">
+        <label for="password">Password (LRN)</label>
+        <input type="password" id="password" placeholder="Enter your 12-digit LRN" autocomplete="current-password">
       </div>
       <button class="btn btn-primary btn-block" onclick="login()">Login to View Grades</button>
       <div id="error-msg" class="error-msg"></div>
+
+      <div class="hint-box">
+        <strong>Default Student Login:</strong><br>
+        Username: Your complete <strong>First Name</strong> in Proper Case<br>
+        Password: Your <strong>LRN</strong> (Student ID)
+      </div>
     </div>
 
     <!-- Dashboard Section -->
@@ -367,15 +312,18 @@
         </div>
       </div>
 
-      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px;">Academic Performance</h3>
+      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin-bottom: 12px;">Academic Performance (SF9 Report on Learning Progress)</h3>
       <div id="grades-container"></div>
+
+      <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-dark); margin: 22px 0 12px 0;">Attendance Record Summary</h3>
+      <div id="attendance-container"></div>
     </div>
   </div>
 </div>
 
 <script>
   // Replace with your Google Apps Script Web App URL
-  const API_URL = "https://script.google.com/macros/s/AKfycbzeu0ttCfjZO2bgJ1-bz5ChVCMgsB2Jhjt6NGxKBCBNzta0dsda7VoX-sAws9GFNOqBsA/exec";
+  const API_URL = "https://script.google.com/macros/s/AKfycbxiLEJsJHIMMjSzDD3JHBmkAxJpxaRdiF3wAD6iAxBrtkjk11pxgYCUQcRQua4FyctK/exec";
 
   let currentCredentials = { username: "", password: "" };
   let currentStudentData = null;
@@ -499,7 +447,6 @@
       }
 
     } else {
-      // Grade 12 Table
       html += `
         <thead>
           <tr>
@@ -534,7 +481,6 @@
 
       html += `</tbody></table></div>`;
 
-      // Grade 12 Manual Calculation Block
       html += `
         <div id="g12-calc-container" class="calc-box no-print">
           <button class="btn btn-calc" onclick="calculateGrade12GWA()">
@@ -545,39 +491,29 @@
     }
 
     container.innerHTML = html;
-  }
 
-  function calculateGrade12GWA() {
-    if (!currentStudentData || !currentStudentData.grades) return;
-
-    let totalScore = 0;
-    let totalUnits = 0;
-
-    currentStudentData.grades.forEach(item => {
-      if (item.finalRating !== null && !isNaN(item.finalRating)) {
-        totalScore += item.finalRating * item.units;
-        totalUnits += item.units;
+    // Render Attendance Summary
+    const attContainer = document.getElementById("attendance-container");
+    if (attContainer) {
+      if (data.attendance && data.attendance.length > 0) {
+        let attHtml = `<div class="table-wrapper"><table><thead><tr>`;
+        attHtml += `<th>Month</th><th>No. of School Days</th><th>No. of Days Present</th><th>No. of Days Absent</th>`;
+        attHtml += `</tr></thead><tbody>`;
+        data.attendance.forEach(row => {
+          attHtml += `<tr>
+            <td data-label="Month"><strong>${row.month}</strong></td>
+            <td data-label="School Days">${row.schoolDays ?? '-'}</td>
+            <td data-label="Present">${row.present ?? '-'}</td>
+            <td data-label="Absent">${row.absent ?? '-'}</td>
+          </tr>`;
+        });
+        attHtml += `</tbody></table></div>`;
+        attContainer.innerHTML = attHtml;
+      } else {
+        attContainer.innerHTML = `<div style="padding:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:13px; color:#64748b;">
+          No attendance record synced yet. Once your adviser clicks <strong>Attendance Record Summary</strong> in the Adviser Portal, your monthly attendance will appear here.
+        </div>`;
       }
-    });
-
-    const banner = document.getElementById("g12-gwa-banner");
-    const calcContainer = document.getElementById("g12-calc-container");
-
-    if (totalUnits > 0) {
-      const gwa = Math.round(totalScore / totalUnits);
-      banner.innerHTML = `
-        <span class="gwa-label">Final General Weighted Average (GWA)</span>
-        <span class="gwa-value">${gwa}%</span>`;
-      banner.classList.remove("hidden");
-      
-      if (calcContainer) {
-        calcContainer.innerHTML = `
-          <button class="btn btn-calc" onclick="calculateGrade12GWA()">
-            🔄 Recalculate Final General Average
-          </button>`;
-      }
-    } else {
-      alert("No valid final grades recorded yet to calculate GWA.");
     }
   }
 

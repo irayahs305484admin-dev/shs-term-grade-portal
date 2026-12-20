@@ -447,47 +447,148 @@
       }
 
     } else {
-      html += `
-        <thead>
-          <tr>
-            <th class="col-term">Term</th>
-            <th class="col-type">Type</th>
-            <th class="col-subject">Subject Name</th>
-            <th class="col-units">Units</th>
-            <th class="col-final">Final Grade</th>
-            <th class="col-remark">Remarks</th>
-          </tr>
-        </thead>
-        <tbody>`;
+      // Grade 12 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT
+      const g12Template = [
+        { name: "Academic Elective 4", activeTerm: 1 },
+        { name: "Academic Elective 5", activeTerm: 1 },
+        { name: "Academic Elective 6", activeTerm: 1 },
+        { name: "Academic Elective 7", activeTerm: 1 },
+        { name: "Academic Elective 8", activeTerm: 2 },
+        { name: "Academic Elective 9", activeTerm: 2 },
+        { name: "Academic Elective 10", activeTerm: 2 },
+        { name: "Academic Elective 11", activeTerm: 2 },
+        { name: "Academic Elective 12", activeTerm: 3 },
+        { name: "Academic Elective 13", activeTerm: 3 },
+        { name: "Academic Elective 14", activeTerm: 3 },
+        { name: "Academic Elective 15", activeTerm: 3 }
+      ];
 
-      data.grades.forEach(item => {
-        let remarkBadge = '-';
-        if (item.remark === 'Passed') {
-          remarkBadge = `<span class="badge badge-passed">Passed</span>`;
-        } else if (item.remark === 'Failed') {
-          remarkBadge = `<span class="badge badge-failed">Failed</span>`;
+      const gradesList = Array.isArray(data.grades) ? data.grades : [];
+      let totalWeighted = 0;
+      let totalUnitsEarned = 0;
+
+      const findGradeForElective = (slot, idx) => {
+        // Match by subject name first, then by position/term
+        const byName = gradesList.find(g =>
+          String(g.subjectName || "").toLowerCase().includes(slot.name.toLowerCase())
+        );
+        if (byName) return byName;
+        return gradesList[idx] || null;
+      };
+
+      html = `
+        <div style="text-align:center; font-weight:800; font-size:15px; color:#111827; margin-bottom:8px; letter-spacing:0.3px;">
+          LEARNING PROGRESS AND ACHIEVEMENT
+        </div>
+        <div class="table-wrapper" style="border:1.5px solid #334155;">
+          <table style="border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:38%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Learning Areas</th>
+                <th colspan="3" style="border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">TERM</th>
+                <th rowspan="2" style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Units</th>
+                <th rowspan="2" style="width:12%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Final<br>Grade</th>
+                <th rowspan="2" style="width:14%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Remarks</th>
+              </tr>
+              <tr>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T1</th>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T2</th>
+                <th style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
+                  Elective Subjects
+                </td>
+              </tr>`;
+
+      g12Template.forEach((slot, idx) => {
+        const matched = findGradeForElective(slot, idx);
+        const displayName = (matched && matched.subjectName) ? matched.subjectName : slot.name;
+        const score = (matched && matched.finalRating !== null && matched.finalRating !== undefined && !isNaN(matched.finalRating))
+          ? Math.round(matched.finalRating)
+          : null;
+        const units = 3;
+
+        if (score !== null) {
+          totalWeighted += score * units;
+          totalUnitsEarned += units;
         }
+
+        const remarkText = score !== null ? (score >= 75 ? "Passed" : "Failed") : "";
+        const remarkHtml = remarkText === "Passed"
+          ? `<span class="badge badge-passed">Passed</span>`
+          : remarkText === "Failed"
+            ? `<span class="badge badge-failed">Failed</span>`
+            : "";
+
+        const inactiveBg = "background-color:#9ca3af;";
+        const activeBg = "background-color:#d1d5db; font-weight:600;";
+
+        const t1Cell = slot.activeTerm === 1
+          ? `<td data-label="T1" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T1" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t2Cell = slot.activeTerm === 2
+          ? `<td data-label="T2" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T2" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t3Cell = slot.activeTerm === 3
+          ? `<td data-label="T3" style="border:1px solid #475569; text-align:center; ${activeBg}">${score !== null ? score : 0}</td>`
+          : `<td data-label="T3" style="border:1px solid #475569; ${inactiveBg}"></td>`;
 
         html += `
           <tr>
-            <td class="col-term" data-label="Term"><strong>${item.term}</strong></td>
-            <td class="col-type" data-label="Type"><span class="badge badge-elective">${item.subjectType}</span></td>
-            <td class="col-subject" data-label="Subject Name">${item.subjectName}</td>
-            <td class="col-units" data-label="Units">${item.units}</td>
-            <td class="col-final" data-label="Final Grade"><strong>${item.finalRating ?? '-'}</strong></td>
-            <td class="col-remark" data-label="Remarks">${remarkBadge}</td>
+            <td data-label="Learning Area" style="border:1px solid #475569; padding:8px 12px;">${displayName}</td>
+            ${t1Cell}
+            ${t2Cell}
+            ${t3Cell}
+            <td data-label="Units" style="border:1px solid #475569; text-align:center;">${units}</td>
+            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700; background:#d1d5db;">${score !== null ? score : ""}</td>
+            <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#d1d5db;">${remarkHtml}</td>
           </tr>`;
       });
 
-      html += `</tbody></table></div>`;
+      const computedGWA = totalUnitsEarned > 0 ? Math.round(totalWeighted / totalUnitsEarned) : null;
+      const gwaRemark = computedGWA !== null
+        ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
+        : "";
 
       html += `
-        <div id="g12-calc-container" class="calc-box no-print">
-          <button class="btn btn-calc" onclick="calculateGrade12GWA()">
-            🧮 Calculate Final General Average
-          </button>
+              <tr>
+                <td colspan="4" style="border:1px solid #475569; text-align:center; font-style:italic; font-weight:700; padding:10px;">
+                  General Average
+                </td>
+                <td data-label="Total Units" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">36</td>
+                <td data-label="General Average" style="border:1px solid #475569; text-align:center; font-weight:800; background:#cbd5e1;">${computedGWA !== null ? computedGWA : ""}</td>
+                <td data-label="Remarks" style="border:1px solid #475569; text-align:center; background:#cbd5e1;">${gwaRemark}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <div id="g12-gwa-banner" class="gwa-banner hidden"></div>`;
+
+        <div style="margin-top:20px;">
+          <div style="font-weight:800; font-size:13px; color:#111827; margin-bottom:6px; letter-spacing:0.3px;">
+            PERFORMANCE DESCRIPTORS
+          </div>
+          <div class="table-wrapper" style="border:1px solid #cbd5e1;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:center; background:#f8fafc;">Grading Scale</th>
+                  <th style="text-align:center; background:#f8fafc;">Descriptors</th>
+                  <th style="text-align:center; background:#f8fafc;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:center;">90-100</td><td style="text-align:center;">Advancing</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">80-89</td><td style="text-align:center;">Benchmarking</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">75-79</td><td style="text-align:center;">Connecting</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">65-74</td><td style="text-align:center;">Developing</td><td style="text-align:center;">Failed</td></tr>
+                <tr><td style="text-align:center;">0-64</td><td style="text-align:center;">Emerging</td><td style="text-align:center;">Failed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
     }
 
     container.innerHTML = html;

@@ -275,12 +275,27 @@
       <div id="stats-section" class="stats-grid hidden">
         <div class="stat-card">
           <div class="stat-label">Total Learners Extracted</div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <a href="index.html" target="_blank" class="btn btn-secondary">Open Student Portal ↗</a>
-          <button class="btn btn-secondary" style="border-color:#f59e0b; color:#b45309;" onclick="openDangerModal('clear')">Clear Section Data</button>
-          <button class="btn btn-danger" onclick="openDangerModal('delete')">Delete Section</button>
-          <button class="btn btn-danger" style="background:#475569;" onclick="logout()">Logout</button>
+          <div id="stat-total" class="stat-value">0</div>
         </div>
+        <div class="stat-card">
+          <div class="stat-label">Male (L11:M60)</div>
+          <div id="stat-male" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Female (Q11:R60)</div>
+          <div id="stat-female" class="stat-value">0</div>
+        </div>
+        <div class="stat-card" style="display:flex; align-items:center; justify-content:center;">
+          <button id="sync-btn" class="btn btn-success btn-block" onclick="syncToGoogleSheets()">
+            ☁️ Sync Learners Roster
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Management Actions -->
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; justify-content:flex-end;">
+        <button class="btn btn-secondary" style="border-color:#f59e0b; color:#b45309;" onclick="openDangerModal('clear')">Clear Section Data</button>
+        <button class="btn btn-danger" onclick="openDangerModal('delete')">Delete Section</button>
       </div>
 
       <!-- Custom Confirmation Modal (Clear / Delete Section) -->

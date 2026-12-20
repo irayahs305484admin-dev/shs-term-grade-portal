@@ -703,12 +703,8 @@
     const headers = (gradeLevelVal === 11 && !isG12Summary)
       ? cols.map(c => g11SubjectMap[c] || c)
       : cols.map((c, idx) => {
-          const detected = [
-            getCellVal(sheet, `${c}11`),
-            getCellVal(sheet, `${c}10`),
-            getCellVal(sheet, `${c}12`)
-          ].find(v => v && isNaN(parseFloat(v)));
-          return detected || g12DefaultNames[idx] || c;
+          const detected = getCellVal(sheet, `${c}14`);
+          return (detected && isNaN(parseFloat(detected))) ? detected : (g12DefaultNames[idx] || c);
         });
 
     showStatus(`Reading range ${startCol}12:${endCol}116 (and Learner Names C16:E116) from '${actualSheetName}'...`, "info");

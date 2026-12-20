@@ -694,9 +694,22 @@
     };
 
     const gradeLevelVal = currentAdviser ? (parseInt(currentAdviser.gradeLevel, 10) || 11) : 11;
+    const g12DefaultNames = [
+      "Academic Elective 4", "Academic Elective 5", "Academic Elective 6", "Academic Elective 7",
+      "Academic Elective 8", "Academic Elective 9", "Academic Elective 10", "Academic Elective 11",
+      "Academic Elective 12", "Academic Elective 13", "Academic Elective 14", "Academic Elective 15"
+    ];
+
     const headers = (gradeLevelVal === 11 && !isG12Summary)
       ? cols.map(c => g11SubjectMap[c] || c)
-      : cols;
+      : cols.map((c, idx) => {
+          const detected = [
+            getCellVal(sheet, `${c}11`),
+            getCellVal(sheet, `${c}10`),
+            getCellVal(sheet, `${c}12`)
+          ].find(v => v && isNaN(parseFloat(v)));
+          return detected || g12DefaultNames[idx] || c;
+        });
 
     showStatus(`Reading range ${startCol}12:${endCol}116 (and Learner Names C16:E116) from '${actualSheetName}'...`, "info");
 

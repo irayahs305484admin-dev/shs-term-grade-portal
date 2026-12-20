@@ -360,6 +360,28 @@
   let authMode = "login";
   let pendingDangerAction = null;
 
+  function switchAuthMode(mode) {
+    authMode = mode;
+    const isReg = mode === "register";
+    document.getElementById("register-fields").classList.toggle("hidden", !isReg);
+    document.getElementById("tab-login").className = isReg ? "btn btn-secondary" : "btn btn-primary";
+    document.getElementById("tab-register").className = isReg ? "btn btn-primary" : "btn btn-secondary";
+    document.getElementById("auth-title").innerText = isReg ? "First-Time Adviser Registration" : "Adviser Account Login";
+    document.getElementById("auth-sub").innerText = isReg
+      ? "Register your account and lock your Grade 11 or 12 section sheet"
+      : "Upload and sync Grade 11 & 12 SF9 Excel files to Google Sheets";
+    document.getElementById("login-btn").innerText = isReg ? "Register & Create Section Sheet" : "Login to Adviser Dashboard";
+    document.getElementById("login-error").innerText = "";
+  }
+
+  function submitAuth() {
+    if (authMode === "register") {
+      adviserRegister();
+    } else {
+      adviserLogin();
+    }
+  }
+
   function openDangerModal(type) {
     if (!currentAdviser) return;
     pendingDangerAction = type;

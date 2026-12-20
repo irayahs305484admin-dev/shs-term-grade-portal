@@ -623,6 +623,196 @@
       btn.innerText = origText;
     }
   }
+
+  function logout() {
+    currentAdviser = null;
+    currentWorkbook = null;
+    extractedStudents = [];
+    document.getElementById("dashboard-section").classList.add("hidden");
+    document.getElementById("login-section").classList.remove("hidden");
+    document.getElementById("adv-password").value = "";
+    document.getElementById("login-error").innerText = "";
+    document.getElementById("status-banner").classList.add("hidden");
+    document.getElementById("stats-section").classList.add("hidden");
+    document.getElementById("term-sync-panel").classList.add("hidden");
+    document.getElementById("preview-section").classList.add("hidden");
+    document.getElementById("sf9-file").value = "";
+  }
+
+  function getCellVal(sheet, ref) {
+    const cell = sheet[ref];
+    if (!cell || cell.v === undefined || cell.v === null) return "";
+    return String(cell.v).trim();
+  }
+
+  function findSheetByName(targetName) {
+    if (!currentWorkbook || !currentWorkbook.SheetNames) return null;
+    const norm = s => String(s || "").trim().toUpperCase().replace(/\s+/g, " ");
+    const targetNorm = norm(targetName);
+    return currentWorkbook.SheetNames.find(n => norm(n) === targetNorm) ||
+           currentWorkbook.SheetNames.find(n => norm(n).includes(targetNorm)) ||
+           null;
+  }
+
+  function toProperCase(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/\b[a-z]/g, ch => ch.toUpperCase())
+      .trim();
+  }
+
+  function extractFirstName(fullName) {
+    const raw = String(fullName || "").trim();
+    if (!raw) return "";
+    // Format: "LASTNAME, FIRSTNAME MIDDLE"
+    if (raw.includes(",")) {
+      const afterComma = raw.split(",")[1].trim();
+      const firstPart = afterComma.replace(/\s+[A-Z]\.?$/i, "").trim();
+      return toProperCase(firstPart);
+    }
+    // Format: "FIRSTNAME LASTNAME"
+    return toProperCase(raw.split(/\s+/)[0]);
+  }
+
+  function handleFileSelected(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    showStatus(`Reading "${file.name}"...`, "info");
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        currentWorkbook = XLSX.read(data, { type: "array" });
+
+        const inputSheetName = findSheetByName("INPUT DATA");
+        if (!inputSheetName) {
+          showStatus(`Could not find "INPUT DATA" sheet in "${file.name}". Found sheets: ${currentWorkbook.SheetNames.join(", ")}`, "error");
+          return;
+        }
+
+        const sheet = currentWorkbook.Sheets[inputSheetName];
+        const section = document.getElementById("section-name").value.trim() || "Section";
+        extractedStudents = [];
+        let maleCount = 0;
+        let femaleCount = 0;
+
+        // Male: L11:L60 (Name), M11:M60 (LRN)
+        for (let r = 11; r <= 60; r++) {
+          const name = getCellVal(sheet, `L${r}`);
+          const lrn = getCellVal(sheet, `M${r}`);
+          if (name && lrn) {
+            maleCount++;
+            extractedStudents.push({
+              studentId: lrn,
+              fullName: name,
+              username: extractFirstName(name),
+              password: lrn,
+              sex: "Male",
+              section: section
+            });
+          }
+        }
+
+        // Female: Q11:Q60 (Name), R11:R60 (LRN)
+        for (let r = 11; r <= 60; r++) {
+          const name = getCellVal(sheet, `Q${r}`);
+          const lrn = getCellVal(sheet, `R${r}`);
+          if (name && lrn) {
+            femaleCount++;
+            extractedStudents.push({
+              studentId: lrn,
+              fullName: name,
+              username: extractFirstName(name),
+              password: lrn,
+              sex: "Female",
+              section: section
+            });
+          }
+        }
+
+        document.getElementById("stat-total").innerText = extractedStudents.length;
+        document.getElementById("stat-male").innerText = maleCount;
+        document.getElementById("stat-female").innerText = femaleCount;
+
+        document.getElementById("stats-section").classList.remove("hidden");
+        document.getElementById("term-sync-panel").classList.remove("hidden");
+        document.getElementById("preview-section").classList.remove("hidden");
+
+        renderPreview();
+        showStatus(`Loaded "${file.name}"! Extracted ${extractedStudents.length} learners (${maleCount} Male, ${femaleCount} Female) from "${inputSheetName}".`, "success");
+      } catch (err) {
+        console.error(err);
+        showStatus("Error reading Excel file: " + err.message, "error");
+      }
+    };
+    reader.onerror = function() {
+      showStatus("Failed to read the selected file.", "error");
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function renderPreview() {
+    const tbody = document.getElementById("preview-tbody");
+    tbody.innerHTML = "";
+
+    extractedStudents.forEach((st, idx) => {
+      const badgeClass = st.sex === "Female" ? "badge-female" : "badge-male";
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td><code>${st.studentId}</code></td>
+        <td><strong>${st.fullName}</strong></td>
+        <td><span class="badge ${badgeClass}">${st.sex}</span></td>
+        <td>${st.section}</td>
+        <td>User: <code>${st.username}</code> | Pass: <code>${st.password}</code></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function syncToGoogleSheets() {
+    if (!extractedStudents.length) {
+      showStatus("No learners to sync. Please upload an SF9 Excel file first.", "error");
+      return;
+    }
+
+    const btn = document.getElementById("sync-btn");
+    btn.disabled = true;
+    btn.innerText = "⏳ Syncing...";
+    showStatus("Syncing learners roster to Google Sheets...", "info");
+
+    try {
+      const gradeLevel = parseInt(document.getElementById("upload-grade-level").value, 10) || 11;
+      const section = document.getElementById("section-name").value.trim() || "Section";
+
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_learners",
+          section: section,
+          gradeLevel: gradeLevel,
+          sheetName: currentAdviser ? currentAdviser.sheetName : "",
+          students: extractedStudents
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "success") {
+        showStatus(`Successfully synced ${data.count} learners to Google Sheet tab "${data.sheetName}"!`, "success");
+      } else {
+        showStatus("Sync failed: " + (data.message || "Unknown error"), "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showStatus("Error syncing learners: " + err.message, "error");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "☁️ Sync Learners Roster";
+    }
+  }
 </script>
 </body>
 </html>

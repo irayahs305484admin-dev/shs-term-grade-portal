@@ -549,7 +549,7 @@
           </tr>`;
       });
 
-      const computedGWA = totalUnitsEarned > 0 ? Math.round(totalWeighted / totalUnitsEarned) : null;
+      const computedGWA = totalUnitsEarned === 36 ? Math.round(totalWeighted / totalUnitsEarned) : null;
       const gwaRemark = computedGWA !== null
         ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
         : "";

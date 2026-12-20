@@ -400,52 +400,188 @@
     let html = `<div class="table-wrapper"><table>`;
 
     if (data.student.gradeLevel === 11) {
-      html += `
-        <thead>
-          <tr>
-            <th class="col-type">Type</th>
-            <th class="col-subject">Subject Name</th>
-            <th class="col-units">Units</th>
-            <th class="col-term-grade">Term 1</th>
-            <th class="col-term-grade">Term 2</th>
-            <th class="col-term-grade">Term 3</th>
-            <th class="col-final">Final Rating</th>
-            <th class="col-remark">Remarks</th>
-          </tr>
-        </thead>
-        <tbody>`;
+      // Grade 11 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT
+      const gradesList = Array.isArray(data.grades) ? data.grades : [];
 
-      data.grades.forEach(item => {
-        const typeBadge = item.subjectType === 'Elective' ? 'badge-elective' : '';
-        let remarkBadge = '-';
-        if (item.remark === 'Passed') {
-          remarkBadge = `<span class="badge badge-passed">Passed</span>`;
-        } else if (item.remark === 'Failed') {
-          remarkBadge = `<span class="badge badge-failed">Failed</span>`;
+      const findSubj = (keywords) => gradesList.find(g => {
+        const name = String(g.subjectName || "").toLowerCase();
+        return keywords.every(k => name.includes(k));
+      }) || null;
+
+      const coreRows = [
+        { label: "Effective Communication / Mabisang Komunikasyon", match: findSubj(["effective", "mabisang"]), units: 6, isSub: false },
+        { label: "Effective Communication", match: gradesList.find(g => String(g.subjectName || "").toLowerCase().trim() === "effective communication") || null, units: "", isSub: true },
+        { label: "Mabisang Komunikasyon", match: gradesList.find(g => String(g.subjectName || "").toLowerCase().trim() === "mabisang komunikasyon") || null, units: "", isSub: true },
+        { label: "General Mathematics", match: findSubj(["general mathematics"]), units: 6, isSub: false },
+        { label: "General Science", match: findSubj(["general science"]), units: 6, isSub: false },
+        { label: "Life and Career Skills", match: findSubj(["life and career"]), units: 6, isSub: false },
+        { label: "Pag-Aaral ng Kasaysayan at Lipunang Pilipino", match: findSubj(["kasaysayan"]), units: 6, isSub: false }
+      ];
+
+      const electivesList = gradesList.filter(g => String(g.subjectName || "").toLowerCase().includes("elective"));
+      const electiveRows = [
+        { label: "Academic Elective 1", activeTerm: 1, match: electivesList[0] || null, units: 3 },
+        { label: "Academic Elective 2", activeTerm: 2, match: electivesList[1] || null, units: 3 },
+        { label: "Academic Elective 3", activeTerm: 3, match: electivesList[2] || null, units: 3 }
+      ];
+
+      let totalWeighted = 0;
+      let totalUnitsEarned = 0;
+
+      html = `
+        <div style="text-align:center; font-weight:800; font-size:15px; color:#111827; margin-bottom:8px; letter-spacing:0.3px;">
+          LEARNING PROGRESS AND ACHIEVEMENT
+        </div>
+        <div class="table-wrapper" style="border:1.5px solid #334155;">
+          <table style="border-collapse:collapse;">
+            <thead>
+              <tr>
+                <th rowspan="2" style="width:40%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Learning Areas</th>
+                <th colspan="3" style="border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">TERM</th>
+                <th rowspan="2" style="width:9%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Units</th>
+                <th rowspan="2" style="width:12%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Final<br>Grade</th>
+                <th rowspan="2" style="width:14%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">Remarks</th>
+              </tr>
+              <tr>
+                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T1</th>
+                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T2</th>
+                <th style="width:8.3%; border:1px solid #475569; text-align:center; background:#f8fafc; color:#0f172a;">T3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
+                  Core Subjects
+                </td>
+              </tr>`;
+
+      coreRows.forEach(row => {
+        const m = row.match || {};
+        const t1 = m.term1 !== null && m.term1 !== undefined ? m.term1 : "";
+        const t2 = m.term2 !== null && m.term2 !== undefined ? m.term2 : "";
+        const t3 = m.term3 !== null && m.term3 !== undefined ? m.term3 : "";
+
+        let finalGrade = "";
+        let remarkHtml = "";
+
+        if (!row.isSub) {
+          const validTerms = [t1, t2, t3].filter(v => v !== "" && !isNaN(parseFloat(v)));
+          if (validTerms.length === 3) {
+            const fg = Math.round(validTerms.reduce((a, b) => a + parseFloat(b), 0) / 3);
+            finalGrade = fg;
+            totalWeighted += fg * row.units;
+            totalUnitsEarned += row.units;
+            remarkHtml = fg >= 75
+              ? `<span class="badge badge-passed">Passed</span>`
+              : `<span class="badge badge-failed">Failed</span>`;
+          }
         }
+
+        const labelStyle = row.isSub
+          ? "border:1px solid #475569; padding:7px 12px 7px 28px; font-style:italic;"
+          : "border:1px solid #475569; padding:8px 12px;";
 
         html += `
           <tr>
-            <td class="col-type" data-label="Type"><span class="badge ${typeBadge}">${item.subjectType}</span></td>
-            <td class="col-subject" data-label="Subject Name"><strong>${item.subjectName}</strong></td>
-            <td class="col-units" data-label="Units">${item.units}</td>
-            <td class="col-term-grade" data-label="Term 1">${item.term1 ?? '-'}</td>
-            <td class="col-term-grade" data-label="Term 2">${item.term2 ?? '-'}</td>
-            <td class="col-term-grade" data-label="Term 3">${item.term3 ?? '-'}</td>
-            <td class="col-final" data-label="Final Rating"><strong>${item.finalRating ?? '-'}</strong></td>
-            <td class="col-remark" data-label="Remarks">${remarkBadge}</td>
+            <td data-label="Learning Area" style="${labelStyle}">${row.label}</td>
+            <td data-label="T1" style="border:1px solid #475569; text-align:center;">${t1}</td>
+            <td data-label="T2" style="border:1px solid #475569; text-align:center;">${t2}</td>
+            <td data-label="T3" style="border:1px solid #475569; text-align:center;">${t3}</td>
+            <td data-label="Units" style="border:1px solid #475569; text-align:center; font-weight:700;">${row.units}</td>
+            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700;">${finalGrade}</td>
+            <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${remarkHtml}</td>
           </tr>`;
       });
 
-      html += `</tbody></table></div>`;
+      html += `
+              <tr>
+                <td colspan="7" style="border:1px solid #475569; font-style:italic; font-weight:700; background:#ffffff; padding:8px 12px;">
+                  Elective Subjects
+                </td>
+              </tr>`;
 
-      if (data.generalAverage !== null) {
+      electiveRows.forEach(row => {
+        const m = row.match || {};
+        const displayName = m.subjectName || row.label;
+        const activeVal = row.activeTerm === 1 ? m.term1 : (row.activeTerm === 2 ? m.term2 : m.term3);
+        const fallbackVal = [m.term1, m.term2, m.term3, m.finalRating].find(v => v !== null && v !== undefined && !isNaN(parseFloat(v)));
+        const score = (activeVal !== null && activeVal !== undefined && !isNaN(parseFloat(activeVal)))
+          ? Math.round(parseFloat(activeVal))
+          : (fallbackVal !== undefined ? Math.round(parseFloat(fallbackVal)) : null);
+
+        if (score !== null) {
+          totalWeighted += score * row.units;
+          totalUnitsEarned += row.units;
+        }
+
+        const remarkHtml = score !== null
+          ? (score >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
+          : "";
+
+        const inactiveBg = "background-color:#9ca3af;";
+        const t1Cell = row.activeTerm === 1
+          ? `<td data-label="T1" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
+          : `<td data-label="T1" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t2Cell = row.activeTerm === 2
+          ? `<td data-label="T2" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
+          : `<td data-label="T2" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+        const t3Cell = row.activeTerm === 3
+          ? `<td data-label="T3" style="border:1px solid #475569; text-align:center;">${score !== null ? score : ""}</td>`
+          : `<td data-label="T3" style="border:1px solid #475569; ${inactiveBg}"></td>`;
+
         html += `
-          <div class="gwa-banner">
-            <span class="gwa-label">General Weighted Average (GWA)</span>
-            <span class="gwa-value">${data.generalAverage}%</span>
-          </div>`;
-      }
+          <tr>
+            <td data-label="Learning Area" style="border:1px solid #475569; padding:8px 12px;">${displayName}</td>
+            ${t1Cell}
+            ${t2Cell}
+            ${t3Cell}
+            <td data-label="Units" style="border:1px solid #475569; text-align:center; font-weight:700;">${row.units}</td>
+            <td data-label="Final Grade" style="border:1px solid #475569; text-align:center; font-weight:700;">${score !== null ? score : ""}</td>
+            <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${remarkHtml}</td>
+          </tr>`;
+      });
+
+      const computedGWA = totalUnitsEarned === 39 ? Math.round(totalWeighted / totalUnitsEarned) : null;
+      const gwaRemark = computedGWA !== null
+        ? (computedGWA >= 75 ? `<span class="badge badge-passed">Passed</span>` : `<span class="badge badge-failed">Failed</span>`)
+        : "";
+
+      html += `
+              <tr>
+                <td colspan="4" style="border:1px solid #475569; text-align:center; font-style:italic; font-weight:700; padding:10px;">
+                  General Average
+                </td>
+                <td data-label="Total Units" style="border:1px solid #475569; text-align:center; font-weight:800;">39</td>
+                <td data-label="General Average" style="border:1px solid #475569; text-align:center; font-weight:800;">${computedGWA !== null ? computedGWA : ""}</td>
+                <td data-label="Remarks" style="border:1px solid #475569; text-align:center;">${gwaRemark}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:20px;">
+          <div style="font-weight:800; font-size:13px; color:#111827; margin-bottom:6px; letter-spacing:0.3px;">
+            PERFORMANCE DESCRIPTORS
+          </div>
+          <div class="table-wrapper" style="border:1px solid #cbd5e1;">
+            <table>
+              <thead>
+                <tr>
+                  <th style="text-align:center; background:#f8fafc;">Grading Scale</th>
+                  <th style="text-align:center; background:#f8fafc;">Descriptors</th>
+                  <th style="text-align:center; background:#f8fafc;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:center;">90-100</td><td style="text-align:center;">Advancing</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">80-89</td><td style="text-align:center;">Benchmarking</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">75-79</td><td style="text-align:center;">Connecting</td><td style="text-align:center;">Passed</td></tr>
+                <tr><td style="text-align:center;">65-74</td><td style="text-align:center;">Developing</td><td style="text-align:center;">Failed</td></tr>
+                <tr><td style="text-align:center;">0-64</td><td style="text-align:center;">Emerging</td><td style="text-align:center;">Failed</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>`;
 
     } else {
       // Grade 12 SF9 Template: LEARNING PROGRESS AND ACHIEVEMENT

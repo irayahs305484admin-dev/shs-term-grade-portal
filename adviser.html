@@ -527,17 +527,48 @@
     const endIdx = allCols.indexOf(endCol);
     const cols = allCols.slice(startIdx, endIdx + 1);
 
-    showStatus(`Reading range ${startCol}12:${endCol}116 from '${actualSheetName}'...`, "info");
+    // Official Grade 11 SF9 column-to-subject mapping (K12:R116)
+    const sheet = currentWorkbook.Sheets[actualSheetName];
+    const detectedElectiveHeader = [
+      getCellVal(sheet, "R11"),
+      getCellVal(sheet, "R10"),
+      getCellVal(sheet, "R12")
+    ].find(v => v && isNaN(parseFloat(v))) || `Academic Elective (Term ${termNumber})`;
+
+    const g11SubjectMap = {
+      K: "Effective Communication and Mabisang Komunikasyon",
+      L: "Effective Communication",
+      M: "Mabisang Komunikasyon",
+      N: "General Mathematics",
+      O: "General Science",
+      P: "Life and Career Skills",
+      Q: "Pag-Aaral ng Kasaysayan at Lipunang Pilipino",
+      R: detectedElectiveHeader
+    };
+
+    const gradeLevelVal = currentAdviser ? (parseInt(currentAdviser.gradeLevel, 10) || 11) : 11;
+    const headers = (gradeLevelVal === 11 && !isG12Summary)
+      ? cols.map(c => g11SubjectMap[c] || c)
+      : cols;
+
+    showStatus(`Reading range ${startCol}12:${endCol}116 (and Learner Names C16:E116) from '${actualSheetName}'...`, "info");
 
     try {
-      const sheet = currentWorkbook.Sheets[actualSheetName];
       const rows = [];
 
       for (let r = 12; r <= 116; r++) {
+        // Base the name of the learner on columns C:E (rows 16 to 116)
+        const learnerName = (r >= 16)
+          ? [getCellVal(sheet, `C${r}`), getCellVal(sheet, `D${r}`), getCellVal(sheet, `E${r}`)]
+              .filter(Boolean)
+              .join(" ")
+              .trim()
+          : "";
+
         const rowData = cols.map(c => getCellVal(sheet, `${c}${r}`));
-        const hasData = rowData.some(v => v !== "");
+        const hasData = learnerName !== "" || rowData.some(v => v !== "");
         if (hasData) {
-          rows.push({ row: r, values: rowData });
+          rows.push({ row: r, learnerName: learnerName, values: rowData });
         }
       }
 
@@ -551,8 +582,9 @@
           termLabel: sheetLabel,
           rangeLabel: `${startCol}12:${endCol}116`,
           columns: cols,
+          headers: headers,
           section: section,
-          gradeLevel: currentAdviser ? (currentAdviser.gradeLevel || 11) : 11,
+          gradeLevel: gradeLevelVal,
           sheetName: currentAdviser ? currentAdviser.sheetName : "",
           rows: rows
         })

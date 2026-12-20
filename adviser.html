@@ -360,6 +360,29 @@
           </table>
         </div>
       </div>
+
+      <!-- Synced Grades Viewer (Adviser Portal) -->
+      <div id="synced-grades-panel" style="margin-top:24px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:15px; font-weight:700; color:var(--primary-dark);">Synced Learner Grades Viewer</h3>
+            <p style="font-size:12px; color:var(--text-muted);">View recorded grades per term directly from Google Sheets.</p>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('1')">View Term 1</button>
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('2')">View Term 2</button>
+            <button type="button" class="btn btn-secondary g11-view-btn" onclick="viewSyncedGrades('3')">View Term 3</button>
+            <button type="button" class="btn btn-secondary g12-view-btn hidden" onclick="viewSyncedGrades('FINAL')">View Summary</button>
+          </div>
+        </div>
+        <div id="synced-grades-status" class="status-banner status-info hidden"></div>
+        <div id="synced-grades-table-wrap" class="table-wrapper hidden">
+          <table id="synced-grades-table">
+            <thead id="synced-grades-thead"></thead>
+            <tbody id="synced-grades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -581,11 +604,15 @@
     if (gl === 12) {
       g11Btns.classList.add("hidden");
       g12Btns.classList.remove("hidden");
+      document.querySelectorAll(".g11-view-btn").forEach(el => el.classList.add("hidden"));
+      document.querySelectorAll(".g12-view-btn").forEach(el => el.classList.remove("hidden"));
       heading.innerText = "Record & Sync Grade 12 Summary (K12:V116)";
       desc.innerText = "Click Summary to extract K12:V116 from the SUMMARY sheet of your uploaded Grade 12 SF9 workbook.";
     } else {
       g11Btns.classList.remove("hidden");
       g12Btns.classList.add("hidden");
+      document.querySelectorAll(".g11-view-btn").forEach(el => el.classList.remove("hidden"));
+      document.querySelectorAll(".g12-view-btn").forEach(el => el.classList.add("hidden"));
       heading.innerText = "Record & Sync Grade 11 Subject Grades (K12:R116) & Attendance";
       desc.innerText = "Click each button below to extract K12:R116 from TERM 1/2/3 SUMMARY and ATTENDANCE RECORD SUMMARY.";
     }
@@ -929,6 +956,58 @@
     } finally {
       btn.disabled = false;
       btn.innerText = "☁️ Sync Learners Roster";
+    }
+  }
+
+  async function viewSyncedGrades(term) {
+    if (!currentAdviser) return;
+    const statusEl = document.getElementById("synced-grades-status");
+    const tableWrap = document.getElementById("synced-grades-table-wrap");
+    const thead = document.getElementById("synced-grades-thead");
+    const tbody = document.getElementById("synced-grades-tbody");
+
+    const label = String(term).toUpperCase() === "FINAL" ? "Summary" : `Term ${term}`;
+    statusEl.className = "status-banner status-info";
+    statusEl.innerText = `Loading synced grades for ${label}...`;
+    statusEl.classList.remove("hidden");
+    tableWrap.classList.add("hidden");
+
+    try {
+      const response = await fetch(`${API_URL}?_t=${Date.now()}`, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "get_section_grades",
+          section: currentAdviser.section,
+          gradeLevel: parseInt(document.getElementById("upload-grade-level").value, 10) || 11,
+          term: term
+        })
+      });
+
+      const data = await response.json();
+      if (data.status === "empty") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || `No grades available for ${label} to update.`;
+        return;
+      }
+
+      if (data.status !== "success") {
+        statusEl.className = "status-banner status-error";
+        statusEl.innerText = data.message || "Unable to load synced grades.";
+        return;
+      }
+
+      thead.innerHTML = "<tr>" + data.headers.map(h => `<th>${h}</th>`).join("") + "</tr>";
+      tbody.innerHTML = data.rows.map(r =>
+        "<tr>" + r.map((cell, idx) => idx === 0 ? `<td><strong>${cell || "-"}</strong></td>` : `<td>${cell === "" ? "-" : cell}</td>`).join("") + "</tr>"
+      ).join("");
+
+      statusEl.className = "status-banner status-success";
+      statusEl.innerText = `Showing ${data.rows.length} learner rows from "${data.sheetName}".`;
+      tableWrap.classList.remove("hidden");
+    } catch (err) {
+      statusEl.className = "status-banner status-error";
+      statusEl.innerText = "Error loading synced grades: " + err.message;
     }
   }
 </script>
